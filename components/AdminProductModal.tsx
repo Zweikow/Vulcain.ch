@@ -83,6 +83,26 @@ const AVAILABLE_PACKSHOTS = [
   { path: '/packshots/heftig/schoner-von-boskoop.jpg', label: 'Heftig Schöner von Boskoop' },
   { path: '/packshots/heftig/cuvee-heftig.jpg', label: 'Heftig Cuvée Heftig' },
   { path: '/packshots/heftig/poire.jpg', label: 'Heftig Poiré' },
+  {
+    path: '/packshots/acta-non-verba/mon-benefice-ma-bataille-2024-bouteille.jpg',
+    label: 'Acta Non Verba Mon Bénéfice Ma Bataille 2024',
+  },
+  {
+    path: '/packshots/acta-non-verba/prend-soin-2024-bouteille.jpg',
+    label: "Acta Non Verba Prend'soin 2024",
+  },
+  {
+    path: '/packshots/acta-non-verba/poire-de-talus-2024-bouteille.jpg',
+    label: 'Acta Non Verba Poiré de Talus 2024',
+  },
+  {
+    path: '/packshots/hossli-wein/siider-trocken-2020-bouteille.jpg',
+    label: 'Hossli Wein Siider trocken 2020',
+  },
+  {
+    path: '/packshots/hossli-wein/vin-de-pomme-2019-bouteille.jpg',
+    label: 'Hossli Wein Vin de pomme 2019',
+  },
   { path: '/packshots/baie-de-rue-2023-duo.jpg', label: 'Baie de Rue 2023 (Duo)' },
   { path: '/packshots/turgowy-2019-duo.jpg', label: 'Turgowy 2019 (Duo)' },
   { path: '/packshots/turgowy-2020-duo.jpg', label: 'Turgowy 2020 (Duo)' },
