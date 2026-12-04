@@ -305,10 +305,12 @@ def process(session, path, debug_dir=None, zoom=False, side=None):
         # cette pente et on ne coupe qu'au décrochage du culot.
         span = y1 - y0
         ref = np.arange(y0 + span // 10, y0 + 7 * span // 10)
-        slope, intercept = np.polyfit(ref, rows[ref], 1)
+        # Ajustement robuste : en haut du cadre, l'épaule (plus étroite) ne doit pas
+        # faire croire à un corps qui s'élargit vers le bas, donc à un culot trop haut
+        slope, intercept = robust_line(ref.astype(np.float64), rows[ref].astype(np.float64))
         # En haut, le verre sombre reflète parfois le mur et le détourage l'entame
-        # (encoche blanche, bord rongé). Dans le quart supérieur, on rend au masque
-        # tout ce qui est entre les deux bords du corps, prolongés ; on n'en retire rien.
+        # (encoche blanche, bord rongé). Dans le quart supérieur, on rend au masque ce
+        # qui manque jusqu'au bord du corps prolongé, du côté entamé ; on n'en retire rien.
         upper = np.arange(y0, y0 + span // 4)
         if (rows[upper] < 0.985 * (slope * upper + intercept)).any():
             # Ajustement robuste : l'entaille peut descendre jusque dans `ref`
@@ -316,13 +318,24 @@ def process(session, path, debug_dir=None, zoom=False, side=None):
             ra, rb = robust_line(ref.astype(np.float64), (w - solid[ref, ::-1].argmax(axis=1)).astype(np.float64))
             yy = upper.astype(np.float32)[:, None]
             xx = np.arange(w, dtype=np.float32)[None, :] + 0.5
-            dist = np.minimum(xx - (la * yy + lb), (ra * yy + rb) - xx)
-            alpha[upper] = np.maximum(alpha[upper], (dist - 0.5).clip(0, 1))  # 1 px en retrait
-            # …et rien à plus de 6 px au-delà de ces bords (miettes de mur)
+            fit_l, fit_r = la * yy + lb, ra * yy + rb
+            now_l = solid[upper].argmax(axis=1).astype(np.float32)[:, None]
+            now_r = (w - solid[upper, ::-1].argmax(axis=1)).astype(np.float32)[:, None]
+            # Une encoche n'entame qu'un côté ; si les deux bords rentrent en haut,
+            # c'est l'épaule de la bouteille qui commence : rien à remplir
+            top = slice(0, max(1, span // 30))
+            tol = max(4.0, 0.01 * (slope * y0 + intercept))
+            gap_l = np.median(now_l[top] - fit_l[top]) > tol
+            gap_r = np.median(fit_r[top] - now_r[top]) > tol
+            if gap_l != gap_r:
+                fill = np.minimum(xx - (fit_l if gap_l else now_l), (fit_r if gap_r else now_r) - xx)
+                alpha[upper] = np.maximum(alpha[upper], (fill - 0.5).clip(0, 1))  # 1 px en retrait
+            # …et rien à plus de 6 px au-delà des bords prolongés (miettes de mur)
+            dist = np.minimum(xx - fit_l, fit_r - xx)
             alpha[upper] = np.minimum(alpha[upper], (dist + 6.5).clip(0, 1))
             solid = alpha > 0.5
             rows = solid.sum(axis=1)
-            slope, intercept = np.polyfit(ref, rows[ref], 1)
+            slope, intercept = robust_line(ref.astype(np.float64), rows[ref].astype(np.float64))
         lower = np.arange(y0 + 7 * span // 10, y1 + 1)
         drop = np.nonzero(rows[lower] < 0.97 * (slope * lower + intercept))[0]
         if len(drop):
