@@ -98,6 +98,38 @@ export const CUVEE_GALLERY_MAP: Record<string, GalleryImage[]> = {
   ],
   'heftig-cuvee-heftig': [{ url: '/packshots/heftig/cuvee-heftig.jpg', label: 'Bouteille' }],
   'heftig-poire': [{ url: '/packshots/heftig/poire.jpg', label: 'Bouteille' }],
+  // Acta Non Verba (Vufflens-la-Ville VD) et Hossli Wein (Zeihen AG) : packshots
+  // fond blanc ; la galerie se retrouve par l'image principale choisie dans l'admin
+  'acta-non-verba-mon-benefice-ma-bataille-2024': [
+    {
+      url: '/packshots/acta-non-verba/mon-benefice-ma-bataille-2024-bouteille.jpg',
+      label: 'Bouteille',
+    },
+    { url: '/packshots/acta-non-verba/mon-benefice-ma-bataille-2024-face.jpg', label: 'Étiquette' },
+    {
+      url: '/packshots/acta-non-verba/mon-benefice-ma-bataille-2024-dos.jpg',
+      label: 'Contre-étiquette',
+    },
+  ],
+  'acta-non-verba-prend-soin-2024': [
+    { url: '/packshots/acta-non-verba/prend-soin-2024-bouteille.jpg', label: 'Bouteille' },
+    { url: '/packshots/acta-non-verba/prend-soin-2024-face.jpg', label: 'Étiquette' },
+    { url: '/packshots/acta-non-verba/prend-soin-2024-dos.jpg', label: 'Contre-étiquette' },
+  ],
+  'acta-non-verba-poire-de-talus-2024': [
+    { url: '/packshots/acta-non-verba/poire-de-talus-2024-bouteille.jpg', label: 'Bouteille' },
+    { url: '/packshots/acta-non-verba/poire-de-talus-2024-face.jpg', label: 'Étiquette' },
+    { url: '/packshots/acta-non-verba/poire-de-talus-2024-dos.jpg', label: 'Contre-étiquette' },
+  ],
+  'hossli-wein-siider-trocken-2020': [
+    { url: '/packshots/hossli-wein/siider-trocken-2020-bouteille.jpg', label: 'Bouteille' },
+    { url: '/packshots/hossli-wein/siider-trocken-2020-face.jpg', label: 'Étiquette' },
+    { url: '/packshots/hossli-wein/siider-trocken-2020-dos.jpg', label: 'Contre-étiquette' },
+  ],
+  'hossli-wein-vin-de-pomme-2019': [
+    { url: '/packshots/hossli-wein/vin-de-pomme-2019-bouteille.jpg', label: 'Bouteille' },
+    { url: '/packshots/hossli-wein/vin-de-pomme-2019-face.jpg', label: 'Étiquette' },
+  ],
   'belle-brutale-2017': [
     { url: '/packshots/belle-brutale-2017-duo.jpg', label: 'Deux bouteilles (face et dos)' },
     { url: '/packshots/belle-brutale-2017-face.jpg', label: 'Étiquette' },
