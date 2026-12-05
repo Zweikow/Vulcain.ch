@@ -20,6 +20,8 @@ export function getSiteUrl(): string {
 
 export const SITE_CONFIG = {
   name: 'Drinkcider',
+  /** Délai de livraison annoncé en boutique, sur les fiches produit et dans les CGV. */
+  deliveryDelay: '3 à 5 jours ouvrables',
   legalName: 'Drinkcider',
   distributorDescription:
     'Raison individuelle Drinkcider, boutique en ligne de cidres et poirés artisanaux de producteurs indépendants.',
