@@ -1,5 +1,6 @@
 import { Truck } from 'lucide-react'
 import { OriginBadge } from '@/components/OriginBadge'
+import { SITE_CONFIG } from '@/lib/site'
 
 export default function DeliveryWarning() {
   return (
@@ -10,7 +11,8 @@ export default function DeliveryWarning() {
           <span className="font-semibold text-primary-text">
             <OriginBadge origin="CH" className="w-3 h-3" /> Expédition exclusive en Suisse
           </span>{' '}
-          — Préparation soignée les lundis et jeudis. Délai : 2 à 4 jours ouvrés.
+          - Préparation soignée les lundis et jeudis. Délai de livraison :{' '}
+          {SITE_CONFIG.deliveryDelay}.
         </span>
       </div>
     </div>

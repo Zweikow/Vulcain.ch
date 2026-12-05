@@ -414,8 +414,8 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
               <div>
                 <p className="font-semibold text-foreground">Expédition rapide en Suisse</p>
                 <p className="mt-0.5 leading-relaxed">
-                  Colis sécurisé spécial bouteilles. Livraison par transporteur suisse sous 2 à 4
-                  jours ouvrés.
+                  Colis sécurisé spécial bouteilles. Livraison par transporteur suisse sous{' '}
+                  {SITE_CONFIG.deliveryDelay}.
                 </p>
               </div>
             </div>
