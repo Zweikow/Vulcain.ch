@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { CartItem, AppliedPromoCode } from '@/types'
 import { formatCHF } from '@/lib/money'
 import { PublicSettings } from '@/lib/settings'
+import { SITE_CONFIG } from '@/lib/site'
 import {
   ShoppingBag,
   Truck,
@@ -415,6 +416,11 @@ export default function Cart({
           >
             <a href="#commande">Finaliser ma commande ({formatCHF(totalCents)})</a>
           </Button>
+
+          <div className="flex items-center justify-center gap-1.5 text-xs font-medium text-foreground">
+            <Truck className="w-3.5 h-3.5 text-primary-text shrink-0" />
+            <span>Commande livrée sous {SITE_CONFIG.deliveryDelay}</span>
+          </div>
 
           <div className="flex items-center justify-center gap-1.5 text-[11px] text-muted-foreground">
             <ShieldCheck className="w-3.5 h-3.5 text-primary-text shrink-0" />
