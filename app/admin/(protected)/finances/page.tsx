@@ -138,6 +138,12 @@ export default async function FinancesPage({
             >
               <ArrowDown className="h-3 w-3" aria-hidden /> Excel {exportYear}
             </a>
+            <Link
+              href="/admin/finances/depot-vente"
+              className="flex items-center gap-1 rounded-md border border-border bg-bg-page px-2 py-1 font-medium text-text-secondary shadow-sm transition-colors hover:text-primary-text dark:border-border-dark dark:bg-bg-page-dark dark:text-text-secondary-dark"
+            >
+              Décompte dépôt-vente
+            </Link>
             <span className="text-text-tertiary dark:text-text-tertiary-dark">CSV :</span>
             {[
               { vue: 'commandes', label: 'par commande' },
