@@ -34,6 +34,7 @@ export function DecompteDocument({
   dueDate,
   issuedAt,
   statement,
+  previousBalanceCents = 0,
 }: {
   sender: DeliveryNoteSender
   producerName: string
@@ -45,6 +46,8 @@ export function DecompteDocument({
   dueDate: Date
   issuedAt: Date
   statement: ConsignmentStatement
+  /** Reste à payer sur les décomptes précédents (0 : tout est réglé). */
+  previousBalanceCents?: number
 }) {
   const { sold, free } = statement
   const showBottles = sold.some((r) => r.bottlesPerUnit > 1)
@@ -154,9 +157,25 @@ export function DecompteDocument({
           <span>{statement.soldBottles}</span>
         </div>
         <div className="flex justify-between border-t-2 border-[#153243] py-1.5 text-[14px] font-bold">
-          <span>Total dû</span>
+          <span>Total dû pour {monthLabel}</span>
           <span>{formatCHF(statement.totalDueCents)}</span>
         </div>
+        {previousBalanceCents !== 0 && (
+          <>
+            <div className="flex justify-between py-1">
+              <span>
+                {previousBalanceCents > 0
+                  ? 'Reste à payer sur les décomptes précédents'
+                  : 'Trop versé sur les décomptes précédents'}
+              </span>
+              <span>{formatCHF(previousBalanceCents)}</span>
+            </div>
+            <div className="flex justify-between border-t border-[#153243] py-1.5 text-[14px] font-bold">
+              <span>Total à payer</span>
+              <span>{formatCHF(statement.totalDueCents + previousBalanceCents)}</span>
+            </div>
+          </>
+        )}
       </div>
 
       {free.length > 0 && (

@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import {
   clampToFirstMonth,
+  consignmentLedger,
   consignmentStatement,
   parseMonth,
   statementDueDate,
@@ -87,5 +88,27 @@ describe('référence, mois et échéance', () => {
   it('fixe l échéance au 10 du mois suivant', () => {
     expect(statementDueDate(2026, 10).toISOString().slice(0, 10)).toBe('2026-12-10')
     expect(statementDueDate(2026, 11).toISOString().slice(0, 10)).toBe('2027-01-10')
+  })
+})
+
+describe('consignmentLedger (solde par décompte)', () => {
+  it('part de décembre 2026 et rattache chaque virement à son décompte', () => {
+    const ledger = consignmentLedger(
+      new Map([
+        ['2026-11', 99999], // avant le premier décompte : ignoré
+        ['2026-12', 50000],
+        ['2027-01', 30000],
+      ]),
+      [
+        { month: '2026-12', amountCents: 50000 },
+        { month: '2027-01', amountCents: 10000 },
+      ],
+      { year: 2027, month: 1 }
+    )
+    expect(ledger.map((r) => [r.key, r.dueCents, r.paidCents, r.balanceCents])).toEqual([
+      ['2026-12', 50000, 50000, 0],
+      ['2027-01', 30000, 10000, 20000],
+      ['2027-02', 0, 0, 0],
+    ])
   })
 })

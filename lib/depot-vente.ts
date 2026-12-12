@@ -160,3 +160,37 @@ export function statementReference(producerName: string, year: number, month: nu
 export function statementDueDate(year: number, month: number): Date {
   return new Date(Date.UTC(year, month + 1, 10))
 }
+
+export type LedgerMonth = {
+  key: string
+  year: number
+  month: number
+  dueCents: number
+  paidCents: number
+  /** Reste à payer sur ce décompte (négatif : trop versé). */
+  balanceCents: number
+}
+
+/**
+ * Solde mois par mois, du premier décompte officiel au mois donné inclus.
+ * Un virement compte pour le mois du décompte qu'il règle.
+ */
+export function consignmentLedger(
+  dueByMonth: Map<string, number>,
+  payments: { month: string; amountCents: number }[],
+  upTo: { year: number; month: number }
+): LedgerMonth[] {
+  const paid = new Map<string, number>()
+  for (const p of payments) paid.set(p.month, (paid.get(p.month) ?? 0) + p.amountCents)
+  const first = FIRST_STATEMENT_MONTH.year * 12 + FIRST_STATEMENT_MONTH.month
+  const rows: LedgerMonth[] = []
+  for (let i = first; i <= upTo.year * 12 + upTo.month; i++) {
+    const year = Math.floor(i / 12)
+    const month = i % 12
+    const key = formatMonthKey(year, month)
+    const dueCents = dueByMonth.get(key) ?? 0
+    const paidCents = paid.get(key) ?? 0
+    rows.push({ key, year, month, dueCents, paidCents, balanceCents: dueCents - paidCents })
+  }
+  return rows
+}

@@ -13,7 +13,12 @@ import {
   statementDueDate,
   statementReference,
 } from '@/lib/depot-vente'
-import { getConsignmentProducers, getConsignmentStatement } from '@/lib/depot-vente-data'
+import {
+  getConsignmentAccount,
+  getConsignmentProducers,
+  getConsignmentStatement,
+} from '@/lib/depot-vente-data'
+import { DepotVentePayments } from '@/components/admin/DepotVentePayments'
 import { MONTH_NAMES } from '@/lib/finances-xlsx'
 import { DecompteDocument } from '@/components/admin/DecompteDocument'
 import { BonLivraisonPrintStyles } from '@/components/admin/BonLivraisonDocument'
@@ -72,7 +77,16 @@ export default async function DepotVentePage({
     )
   }
 
-  const statement = await getConsignmentStatement(producer.id, year, month)
+  const [statement, account] = await Promise.all([
+    getConsignmentStatement(producer.id, year, month),
+    getConsignmentAccount(producer.id, clampToFirstMonth(now)),
+  ])
+  const selectedKey = formatMonthKey(year, month)
+  // Reste à payer sur les décomptes antérieurs au mois affiché
+  const previousBalanceCents = account.ledger
+    .filter((r) => r.key < selectedKey)
+    .reduce((n, r) => n + r.balanceCents, 0)
+  const selectedBalance = account.ledger.find((r) => r.key === selectedKey)?.balanceCents ?? 0
   const reference = statementReference(producer.name, year, month)
   const lastDay = new Date(Date.UTC(year, month + 1, 0))
 
@@ -138,8 +152,17 @@ export default async function DepotVentePage({
           dueDate={statementDueDate(year, month)}
           issuedAt={new Date()}
           statement={statement}
+          previousBalanceCents={previousBalanceCents}
         />
       </div>
+      <DepotVentePayments
+        producerId={producer.id}
+        selectedMonth={selectedKey}
+        ledger={account.ledger.map((r) => ({ ...r, label: monthLabel(r.year, r.month) })).reverse()}
+        payments={account.payments.map((p) => ({ ...p, paidAt: p.paidAt.toISOString() }))}
+        available={account.paymentsAvailable}
+        suggestedCents={Math.max(0, selectedBalance)}
+      />
       <BonLivraisonPrintStyles />
       <title>{reference}</title>
     </div>

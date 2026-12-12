@@ -85,9 +85,9 @@ model Category {
 }
 
 model Producer {
-  id                      String    @id @default(cuid())
-  name                    String    @unique
-  slug                    String    @unique
+  id                      String            @id @default(cuid())
+  name                    String            @unique
+  slug                    String            @unique
   description             String?
   region                  String?
   photoUrl                String?
@@ -96,8 +96,25 @@ model Producer {
   // figé sur chaque ligne de commande. Null : prix d'achat fixe saisi sur le produit.
   purchaseDiscountPercent Int?
   products                Product[]
-  createdAt               DateTime  @default(now())
-  updatedAt               DateTime  @updatedAt
+  payments                ProducerPayment[]
+  createdAt               DateTime          @default(now())
+  updatedAt               DateTime          @updatedAt
+}
+
+// Virement à un producteur en dépôt-vente (ex. Jacques Perritaz), rattaché au
+// mois du décompte qu'il règle. Solde d'un mois = dû du décompte - virements.
+model ProducerPayment {
+  id          String   @id @default(cuid())
+  producer    Producer @relation(fields: [producerId], references: [id])
+  producerId  String
+  month       String // mois du décompte réglé, « 2026-12 »
+  paidAt      DateTime @db.Date // jour du virement
+  amountCents Int
+  reference   String? // référence bancaire ou communication
+  createdAt   DateTime @default(now())
+  createdById String?
+
+  @@index([producerId, month])
 }
 
 model Product {
