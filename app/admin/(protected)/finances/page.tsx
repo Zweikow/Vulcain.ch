@@ -5,6 +5,8 @@ import {
   FINANCE_PERIODS,
   formatPermille,
   isFinancePeriod,
+  periodRange,
+  zurichYearMonth,
   type FinancePeriod,
   type MonthRow,
 } from '@/lib/finances'
@@ -94,6 +96,8 @@ export default async function FinancesPage({
   ]
 
   const periodLabel = FINANCE_PERIODS.find((p) => p.value === periode)?.label ?? ''
+  // Le classeur Excel couvre l'année civile de la période affichée
+  const exportYear = zurichYearMonth(periodRange(periode).start).year
 
   return (
     <div>
@@ -127,8 +131,14 @@ export default async function FinancesPage({
               </Link>
             ))}
           </nav>
-          <div className="flex flex-wrap items-center gap-2 text-xs">
-            <span className="text-text-tertiary dark:text-text-tertiary-dark">Export CSV :</span>
+          <div className="flex flex-wrap items-center gap-2 text-xs md:justify-end">
+            <a
+              href={`/api/admin/export-finances/excel?annee=${exportYear}`}
+              className="flex items-center gap-1 rounded-md bg-primary px-2.5 py-1 font-semibold text-text-on-primary shadow-sm transition-colors hover:bg-primary/90"
+            >
+              <ArrowDown className="h-3 w-3" aria-hidden /> Excel {exportYear}
+            </a>
+            <span className="text-text-tertiary dark:text-text-tertiary-dark">CSV :</span>
             {[
               { vue: 'commandes', label: 'par commande' },
               { vue: 'produits', label: 'par produit' },

@@ -128,6 +128,11 @@ export async function getFinances(period: FinancePeriod, now = new Date()): Prom
   }
 }
 
+/** Commandes expédiées d'une année civile (heure suisse), pour le classeur Excel. */
+export async function getFinanceOrdersForYear(year: number): Promise<FinanceOrderDetail[]> {
+  return loadShippedOrders(zurichMonthStart(year, 0), zurichMonthStart(year + 1, 0))
+}
+
 /** Commandes expédiées de la période, détaillées, pour l'export CSV. */
 export async function getFinanceOrders(
   period: FinancePeriod,
