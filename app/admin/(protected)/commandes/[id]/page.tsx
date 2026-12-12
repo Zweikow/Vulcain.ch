@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { prisma } from '@/lib/prisma'
 import { formatCHF } from '@/lib/money'
+import { formatPermille, orderCostCents, orderRevenueCents, permille } from '@/lib/finances'
 import { getSettings } from '@/lib/settings'
 import { StatusSelect } from '@/components/admin/StatusSelect'
 import { PrintButton } from '@/components/admin/PrintButton'
@@ -44,6 +45,14 @@ export default async function TicketPage({ params }: { params: Promise<{ id: str
   const canManage = user ? can.manageCustomers(user.role) || can.seeFinancials(user.role) : false
 
   if (!order) notFound()
+
+  const showMargin = user ? can.seeFinances(user.role) : false
+  const orderRevenue = orderRevenueCents(order)
+  const orderCost = orderCostCents(order)
+  const orderMargin = orderRevenue - orderCost
+  const orderMissingCost = order.items.some(
+    (i) => i.purchasePriceCents === 0 && i.unitPriceCents > 0
+  )
 
   return (
     <div className="max-w-3xl">
@@ -330,6 +339,23 @@ export default async function TicketPage({ params }: { params: Promise<{ id: str
                 </td>
                 <td className="px-4 pb-3 text-right text-xs text-text-tertiary dark:text-text-tertiary-dark">
                   {formatCHF(order.vatCents)}
+                </td>
+              </tr>
+            )}
+            {/* Marge brute : interne, jamais sur la facture (voir onglet Finances) */}
+            {showMargin && (
+              <tr className="border-t border-dashed border-border dark:border-border-dark">
+                <td
+                  colSpan={3}
+                  className="px-4 py-2 text-right text-xs text-text-secondary dark:text-text-secondary-dark"
+                >
+                  Marge brute (hors port, coût d&apos;achat {formatCHF(orderCost)})
+                  {orderMissingCost && (
+                    <span className="ml-1 text-text-warning">- prix d&apos;achat manquant</span>
+                  )}
+                </td>
+                <td className="tabular px-4 py-2 text-right text-xs font-semibold text-text-primary dark:text-text-primary-dark">
+                  {formatCHF(orderMargin)} ({formatPermille(permille(orderMargin, orderRevenue))})
                 </td>
               </tr>
             )}

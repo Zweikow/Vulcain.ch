@@ -8,7 +8,13 @@ import { verifyTurnstileToken } from '@/lib/turnstile'
 import { getOrderRatelimit } from '@/lib/ratelimit'
 import { orderSchema } from '@/lib/validations'
 import { getSettings, isMaintenanceMode } from '@/lib/settings'
-import { proUnitPriceCents, shippingCentsFor, orderVatCents, formatCHF } from '@/lib/money'
+import {
+  proUnitPriceCents,
+  purchaseUnitCents,
+  shippingCentsFor,
+  orderVatCents,
+  formatCHF,
+} from '@/lib/money'
 import { recordCustomerAudit } from '@/lib/audit'
 import { findAndValidateDiscountCode } from '@/lib/discount-codes'
 
@@ -116,6 +122,7 @@ export async function POST(request: NextRequest) {
           slug: true,
           priceCents: true,
           purchasePriceCents: true,
+          producer: { select: { purchaseDiscountPercent: true } },
           stock: true,
           bottleSize: true,
           bottlesPerUnit: true,
@@ -152,6 +159,12 @@ export async function POST(request: NextRequest) {
 
         const promo = product.promotions?.[0]
         const bottlesPerUnit = product.bottlesPerUnit || 1
+        // Prix d'achat calculé sur le tarif du client, avant promotion boutique
+        const purchasePriceCents = purchaseUnitCents(
+          product.purchasePriceCents,
+          unitPriceCents,
+          product.producer?.purchaseDiscountPercent
+        )
 
         if (
           promo &&
@@ -168,7 +181,7 @@ export async function POST(request: NextRequest) {
               productId: product.id,
               productName: product.name,
               listPriceCents: product.priceCents,
-              purchasePriceCents: product.purchasePriceCents,
+              purchasePriceCents,
               unitPriceCents,
               quantity: paidUnits,
               bottlesPerUnit,
@@ -182,7 +195,13 @@ export async function POST(request: NextRequest) {
               productId: product.id,
               productName: `${product.name} — ${promo.name} (${freeUnits} offert${freeUnits > 1 ? 's' : ''})`,
               listPriceCents: product.priceCents,
-              purchasePriceCents: product.purchasePriceCents,
+              // Bouteille offerte : non payée au producteur en dépôt-vente
+              purchasePriceCents: purchaseUnitCents(
+                product.purchasePriceCents,
+                unitPriceCents,
+                product.producer?.purchaseDiscountPercent,
+                true
+              ),
               unitPriceCents: 0,
               quantity: freeUnits,
               bottlesPerUnit,
@@ -196,7 +215,7 @@ export async function POST(request: NextRequest) {
             productId: product.id,
             productName: `${product.name} (${promo.name} -${promo.discountPercent}%)`,
             listPriceCents: product.priceCents,
-            purchasePriceCents: product.purchasePriceCents,
+            purchasePriceCents,
             unitPriceCents: effectivePrice,
             quantity: item.quantity,
             bottlesPerUnit,
@@ -209,7 +228,7 @@ export async function POST(request: NextRequest) {
             productId: product.id,
             productName: `${product.name} (${promo.name})`,
             listPriceCents: product.priceCents,
-            purchasePriceCents: product.purchasePriceCents,
+            purchasePriceCents,
             unitPriceCents: effectivePrice,
             quantity: item.quantity,
             bottlesPerUnit,
@@ -221,7 +240,7 @@ export async function POST(request: NextRequest) {
             productId: product.id,
             productName: product.name,
             listPriceCents: product.priceCents,
-            purchasePriceCents: product.purchasePriceCents,
+            purchasePriceCents,
             unitPriceCents,
             quantity: item.quantity,
             bottlesPerUnit,
