@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { ArrowDown } from 'lucide-react'
 import { formatCHF } from '@/lib/money'
 import {
   FINANCE_PERIODS,
@@ -106,22 +107,39 @@ export default async function FinancesPage({
             d&apos;expédition
           </p>
         </div>
-        <nav aria-label="Période" className="flex flex-wrap gap-2">
-          {FINANCE_PERIODS.map(({ value, label }) => (
-            <Link
-              key={value}
-              href={`/admin/finances?periode=${value}`}
-              aria-current={periode === value ? 'page' : undefined}
-              className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
-                periode === value
-                  ? 'bg-primary text-text-on-primary'
-                  : 'border border-border bg-bg-card text-text-secondary hover:bg-primary/10 dark:border-border-dark dark:bg-bg-card-dark dark:text-text-secondary-dark'
-              }`}
-            >
-              {label}
-            </Link>
-          ))}
-        </nav>
+        <div className="flex flex-col items-start gap-3 md:items-end">
+          <nav aria-label="Période" className="flex flex-wrap gap-2">
+            {FINANCE_PERIODS.map(({ value, label }) => (
+              <Link
+                key={value}
+                href={`/admin/finances?periode=${value}`}
+                aria-current={periode === value ? 'page' : undefined}
+                className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
+                  periode === value
+                    ? 'bg-primary text-text-on-primary'
+                    : 'border border-border bg-bg-card text-text-secondary hover:bg-primary/10 dark:border-border-dark dark:bg-bg-card-dark dark:text-text-secondary-dark'
+                }`}
+              >
+                {label}
+              </Link>
+            ))}
+          </nav>
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <span className="text-text-tertiary dark:text-text-tertiary-dark">Export CSV :</span>
+            {[
+              { vue: 'commandes', label: 'par commande' },
+              { vue: 'produits', label: 'par produit' },
+            ].map(({ vue, label }) => (
+              <a
+                key={vue}
+                href={`/api/admin/export-finances?periode=${periode}&vue=${vue}`}
+                className="flex items-center gap-1 rounded-md border border-border bg-bg-page px-2 py-1 font-medium text-text-secondary shadow-sm transition-colors hover:text-primary-text dark:border-border-dark dark:bg-bg-page-dark dark:text-text-secondary-dark"
+              >
+                <ArrowDown className="h-3 w-3" aria-hidden /> {label}
+              </a>
+            ))}
+          </div>
+        </div>
       </div>
 
       {unavailable && (

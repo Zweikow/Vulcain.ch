@@ -19,7 +19,17 @@ import {
  * lues, rattachées à leur date d'expédition. Les anciennes commandes passées
  * en EXPEDIEE sans date d'expédition retombent sur leur date de création.
  */
-async function loadShippedOrders(start: Date, end: Date): Promise<FinanceOrder[]> {
+export type FinanceOrderDetail = FinanceOrder & {
+  numero: string
+  invoiceNumber: string | null
+  clientName: string
+  clientCompany: string | null
+  clientType: 'PRIVE' | 'PRO'
+  promoDiscountCents: number
+  paidAt: Date | null
+}
+
+async function loadShippedOrders(start: Date, end: Date): Promise<FinanceOrderDetail[]> {
   const orders = await prisma.order.findMany({
     where: {
       status: OrderStatus.EXPEDIEE,
@@ -34,6 +44,13 @@ async function loadShippedOrders(start: Date, end: Date): Promise<FinanceOrder[]
       createdAt: true,
       totalCents: true,
       shippingCents: true,
+      numero: true,
+      invoiceNumber: true,
+      clientName: true,
+      clientCompany: true,
+      clientType: true,
+      promoDiscountCents: true,
+      paidAt: true,
       items: {
         select: {
           productId: true,
@@ -52,6 +69,13 @@ async function loadShippedOrders(start: Date, end: Date): Promise<FinanceOrder[]
     shippedAt: o.shippedAt ?? o.createdAt,
     totalCents: o.totalCents,
     shippingCents: o.shippingCents,
+    numero: o.numero,
+    invoiceNumber: o.invoiceNumber,
+    clientName: o.clientName,
+    clientCompany: o.clientCompany,
+    clientType: o.clientType,
+    promoDiscountCents: o.promoDiscountCents,
+    paidAt: o.paidAt,
     items: o.items.map((i) => ({
       productId: i.productId,
       productName: i.productName || i.product.name,
@@ -102,4 +126,15 @@ export async function getFinances(period: FinancePeriod, now = new Date()): Prom
     promoCents,
     missingCostProducts,
   }
+}
+
+/** Commandes expédiées de la période, détaillées, pour l'export CSV. */
+export async function getFinanceOrders(
+  period: FinancePeriod,
+  now = new Date()
+): Promise<{ orders: FinanceOrderDetail[]; start: Date; end: Date }> {
+  const { start, end } = periodRange(period, now)
+  const orders = await loadShippedOrders(start, end)
+  orders.sort((a, b) => a.shippedAt.getTime() - b.shippedAt.getTime())
+  return { orders, start, end }
 }
