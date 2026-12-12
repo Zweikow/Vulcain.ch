@@ -274,6 +274,10 @@ enum StockMovementReason {
   ANNULATION
   AJUSTEMENT
   REASSORT
+  // Echantillons : sorties sans vente, comptées sur le décompte dépôt-vente, jamais payées
+  DEGUSTATION
+  CASSE
+  CADEAU
 }
 
 model StockMovement {
@@ -284,6 +288,7 @@ model StockMovement {
   orderId   String?
   delta     Int // négatif pour une sortie
   reason    StockMovementReason
+  note      String? // précision libre, ex. « salon de Bulle »
   createdAt DateTime            @default(now())
 
   @@index([productId])

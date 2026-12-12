@@ -1,6 +1,6 @@
 import Image from 'next/image'
 import { formatCHF } from '@/lib/money'
-import type { ConsignmentStatement } from '@/lib/depot-vente'
+import { SAMPLE_REASON_LABELS, type ConsignmentStatement } from '@/lib/depot-vente'
 import type { DeliveryNoteSender } from '@/lib/delivery-note'
 
 // Décompte dépôt-vente : document remis au producteur. Couleurs fixes (papier),
@@ -49,7 +49,7 @@ export function DecompteDocument({
   /** Reste à payer sur les décomptes précédents (0 : tout est réglé). */
   previousBalanceCents?: number
 }) {
-  const { sold, free } = statement
+  const { sold, samples } = statement
   const showBottles = sold.some((r) => r.bottlesPerUnit > 1)
 
   return (
@@ -151,14 +151,14 @@ export function DecompteDocument({
         </table>
       )}
 
-      <div className="mt-4 ml-auto w-72 break-inside-avoid text-[12px] tabular-nums">
+      <div className="mt-4 ml-auto w-[105mm] max-w-full break-inside-avoid text-[12px] tabular-nums">
         <div className="flex justify-between py-1">
           <span>Bouteilles vendues</span>
           <span>{statement.soldBottles}</span>
         </div>
         <div className="flex justify-between border-t-2 border-[#153243] py-1.5 text-[14px] font-bold">
           <span>Total dû pour {monthLabel}</span>
-          <span>{formatCHF(statement.totalDueCents)}</span>
+          <span className="whitespace-nowrap">{formatCHF(statement.totalDueCents)}</span>
         </div>
         {previousBalanceCents !== 0 && (
           <>
@@ -172,35 +172,48 @@ export function DecompteDocument({
             </div>
             <div className="flex justify-between border-t border-[#153243] py-1.5 text-[14px] font-bold">
               <span>Total à payer</span>
-              <span>{formatCHF(statement.totalDueCents + previousBalanceCents)}</span>
+              <span className="whitespace-nowrap">
+                {formatCHF(statement.totalDueCents + previousBalanceCents)}
+              </span>
             </div>
           </>
         )}
       </div>
 
-      {free.length > 0 && (
+      {samples.length > 0 && (
         <section className="mt-6 break-inside-avoid">
-          <h2 className={`${th} text-[#4A6278]`}>
-            Pour information : bouteilles sorties sans facturation
-          </h2>
+          <h2 className={`${th} text-[#4A6278]`}>Echantillons (non facturés)</h2>
           <p className="mt-1 text-[11px] text-[#4A6278]">
-            Bouteilles offertes (dégustation, testeur, futur client). Elles sortent du dépôt et ne
-            sont pas facturées.
+            Bouteilles sorties de votre stock sans vente : offertes, cadeaux, dégustations et casse.
+            Elles sont comptées ici et ne sont pas facturées.
           </p>
           <table className="mt-1.5 w-full border-collapse text-[12px] tabular-nums">
+            <thead>
+              <tr className={`bg-[#F7F6F0] text-left ${th}`}>
+                <th className={`${cell} w-[10%]`}>N° art.</th>
+                <th className={cell}>Sorte</th>
+                <th className={`${cell} w-[28%]`}>Motif</th>
+                <th className={`${cell} w-[13%] text-right`}>Bouteilles</th>
+              </tr>
+            </thead>
             <tbody>
-              {free.map((r) => (
-                <tr key={r.productId}>
-                  <td className={`${cell} w-[10%] font-mono text-[11px]`}>
-                    {r.articleNumber ?? ''}
-                  </td>
+              {samples.map((r) => (
+                <tr key={`${r.productId}-${r.reason}`} className="break-inside-avoid">
+                  <td className={`${cell} font-mono text-[11px]`}>{r.articleNumber ?? ''}</td>
                   <td className={cell}>{r.productName}</td>
-                  <td className={`${cell} w-[20%] text-right`}>
-                    {r.bottles} bouteille{r.bottles > 1 ? 's' : ''}
-                  </td>
+                  <td className={cell}>{SAMPLE_REASON_LABELS[r.reason]}</td>
+                  <td className={`${cell} text-right`}>{r.bottles}</td>
                 </tr>
               ))}
             </tbody>
+            <tfoot>
+              <tr>
+                <td colSpan={3} className="px-2 pt-2 text-right font-semibold">
+                  Total des échantillons
+                </td>
+                <td className="px-2 pt-2 text-right font-bold">{statement.sampleBottles}</td>
+              </tr>
+            </tfoot>
           </table>
         </section>
       )}

@@ -17,7 +17,10 @@ import {
   getConsignmentAccount,
   getConsignmentProducers,
   getConsignmentStatement,
+  getProducerProducts,
+  getSampleExits,
 } from '@/lib/depot-vente-data'
+import { DepotVenteSamples } from '@/components/admin/DepotVenteSamples'
 import { DepotVentePayments } from '@/components/admin/DepotVentePayments'
 import { MONTH_NAMES } from '@/lib/finances-xlsx'
 import { DecompteDocument } from '@/components/admin/DecompteDocument'
@@ -77,10 +80,17 @@ export default async function DepotVentePage({
     )
   }
 
-  const [statement, account] = await Promise.all([
-    getConsignmentStatement(producer.id, year, month),
+  const exits = await getSampleExits(producer.id, year, month)
+  const [statement, account, products] = await Promise.all([
+    getConsignmentStatement(producer.id, year, month, exits),
     getConsignmentAccount(producer.id, clampToFirstMonth(now)),
+    getProducerProducts(producer.id),
   ])
+  // Date proposée pour un échantillon : aujourd'hui si le mois affiché est le mois en cours
+  const todayKey = new Date().toISOString().slice(0, 10)
+  const defaultSampleDate = todayKey.startsWith(formatMonthKey(year, month))
+    ? todayKey
+    : `${formatMonthKey(year, month)}-01`
   const selectedKey = formatMonthKey(year, month)
   // Reste à payer sur les décomptes antérieurs au mois affiché
   const previousBalanceCents = account.ledger
@@ -155,6 +165,13 @@ export default async function DepotVentePage({
           previousBalanceCents={previousBalanceCents}
         />
       </div>
+      <DepotVenteSamples
+        products={products}
+        exits={(exits ?? []).map((x) => ({ ...x, date: x.date.toISOString() }))}
+        available={exits !== null}
+        defaultDate={defaultSampleDate}
+        monthLabel={monthLabel(year, month)}
+      />
       <DepotVentePayments
         producerId={producer.id}
         selectedMonth={selectedKey}

@@ -44,10 +44,51 @@ describe('consignmentStatement (décompte dépôt-vente)', () => {
       line({ unitPriceCents: 0, purchasePriceCents: 0, quantity: 1 }),
     ])
     expect(s.totalDueCents).toBe(2880)
-    expect(s.free).toEqual([
-      { productId: 'p1', productName: 'Turgowy 2023', articleNumber: 12, bottles: 1 },
+    expect(s.samples).toEqual([
+      {
+        productId: 'p1',
+        productName: 'Turgowy 2023',
+        articleNumber: 12,
+        bottles: 1,
+        reason: 'OFFERTE',
+      },
     ])
-    expect(s.freeBottles).toBe(1)
+    expect(s.sampleBottles).toBe(1)
+  })
+
+  it('ajoute les échantillons saisis (dégustation, casse, cadeau), sans montant', () => {
+    const s = consignmentStatement(
+      [line()],
+      [
+        {
+          productId: 'p1',
+          productName: 'Turgowy 2023',
+          articleNumber: 12,
+          bottles: 2,
+          reason: 'CASSE',
+        },
+        {
+          productId: 'p1',
+          productName: 'Turgowy 2023',
+          articleNumber: 12,
+          bottles: 3,
+          reason: 'DEGUSTATION',
+        },
+        {
+          productId: 'p1',
+          productName: 'Turgowy 2023',
+          articleNumber: 12,
+          bottles: 1,
+          reason: 'CASSE',
+        },
+      ]
+    )
+    expect(s.totalDueCents).toBe(2880)
+    expect(s.samples.map((r) => [r.reason, r.bottles])).toEqual([
+      ['DEGUSTATION', 3],
+      ['CASSE', 3],
+    ])
+    expect(s.sampleBottles).toBe(6)
   })
 
   it('compte les bouteilles des cartons', () => {

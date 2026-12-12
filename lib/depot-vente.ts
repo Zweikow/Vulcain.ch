@@ -38,18 +38,36 @@ export type ConsignmentSoldRow = {
   amountCents: number
 }
 
-export type ConsignmentFreeRow = {
+/**
+ * Echantillons : bouteilles sorties du stock du producteur sans vente.
+ * Comptées et listées sur le décompte, jamais payées (décision du 12-12-2026).
+ * OFFERTE : offerte avec une commande ; les autres viennent d'une sortie de
+ * stock saisie à la main.
+ */
+export type SampleReason = 'OFFERTE' | 'CADEAU' | 'DEGUSTATION' | 'CASSE'
+
+export const SAMPLE_REASON_LABELS: Record<SampleReason, string> = {
+  OFFERTE: 'Offerte avec une commande',
+  CADEAU: 'Cadeau',
+  DEGUSTATION: 'Dégustation',
+  CASSE: 'Casse',
+}
+
+export type SampleInput = {
   productId: string
   productName: string
   articleNumber: number | null
   bottles: number
+  reason: SampleReason
 }
+
+export type ConsignmentSampleRow = SampleInput
 
 export type ConsignmentStatement = {
   sold: ConsignmentSoldRow[]
-  free: ConsignmentFreeRow[]
+  samples: ConsignmentSampleRow[]
   soldBottles: number
-  freeBottles: number
+  sampleBottles: number
   totalDueCents: number
   /** Lignes vendues sans prix d'achat : le décompte serait trop bas, à corriger avant envoi. */
   missingCostLines: number
@@ -58,23 +76,34 @@ export type ConsignmentStatement = {
 const byName = (a: { productName: string }, b: { productName: string }) =>
   a.productName.localeCompare(b.productName, 'fr-CH')
 
-export function consignmentStatement(lines: ConsignmentLineInput[]): ConsignmentStatement {
+const REASON_ORDER: SampleReason[] = ['OFFERTE', 'CADEAU', 'DEGUSTATION', 'CASSE']
+
+export function consignmentStatement(
+  lines: ConsignmentLineInput[],
+  manualSamples: SampleInput[] = []
+): ConsignmentStatement {
   const sold = new Map<string, ConsignmentSoldRow>()
-  const free = new Map<string, ConsignmentFreeRow>()
+  const samples = new Map<string, ConsignmentSampleRow>()
   let missingCostLines = 0
+  const addSample = (s: SampleInput) => {
+    const key = `${s.productId}|${s.reason}`
+    const row = samples.get(key) ?? { ...s, bottles: 0 }
+    row.bottles += s.bottles
+    samples.set(key, row)
+  }
+  manualSamples.forEach(addSample)
 
   for (const l of lines) {
     const perUnit = l.bottlesPerUnit > 0 ? l.bottlesPerUnit : 1
     const bottles = l.quantity * perUnit
     if (l.unitPriceCents === 0) {
-      const row = free.get(l.productId) ?? {
+      addSample({
         productId: l.productId,
         productName: l.productName,
         articleNumber: l.articleNumber,
-        bottles: 0,
-      }
-      row.bottles += bottles
-      free.set(l.productId, row)
+        bottles,
+        reason: 'OFFERTE',
+      })
       continue
     }
     if (l.purchasePriceCents === 0) missingCostLines++
@@ -103,12 +132,14 @@ export function consignmentStatement(lines: ConsignmentLineInput[]): Consignment
     (a, b) =>
       byName(a, b) || a.tariff.localeCompare(b.tariff) || b.purchaseUnitCents - a.purchaseUnitCents
   )
-  const freeRows = [...free.values()].sort(byName)
+  const sampleRows = [...samples.values()].sort(
+    (a, b) => byName(a, b) || REASON_ORDER.indexOf(a.reason) - REASON_ORDER.indexOf(b.reason)
+  )
   return {
     sold: soldRows,
-    free: freeRows,
+    samples: sampleRows,
     soldBottles: soldRows.reduce((n, r) => n + r.bottles, 0),
-    freeBottles: freeRows.reduce((n, r) => n + r.bottles, 0),
+    sampleBottles: sampleRows.reduce((n, r) => n + r.bottles, 0),
     totalDueCents: soldRows.reduce((n, r) => n + r.amountCents, 0),
     missingCostLines,
   }

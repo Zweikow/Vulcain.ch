@@ -1,4 +1,4 @@
-import { OrderStatus } from '@prisma/client'
+import { OrderStatus, StockMovementReason } from '@prisma/client'
 import { prisma } from '@/lib/prisma'
 import { zurichMonthStart, zurichYearMonth } from '@/lib/finances'
 import {
@@ -9,6 +9,8 @@ import {
   type ConsignmentLineInput,
   type ConsignmentStatement,
   type LedgerMonth,
+  type SampleInput,
+  type SampleReason,
 } from '@/lib/depot-vente'
 
 export type ConsignmentProducer = { id: string; name: string; discountPercent: number }
@@ -72,15 +74,95 @@ async function loadLines(producerId: string, start: Date, end: Date): Promise<Da
   })
 }
 
+const SAMPLE_REASONS = [
+  StockMovementReason.CADEAU,
+  StockMovementReason.DEGUSTATION,
+  StockMovementReason.CASSE,
+]
+
+export type SampleExit = {
+  id: string
+  date: Date
+  productId: string
+  articleNumber: number | null
+  productName: string
+  quantity: number
+  bottles: number
+  reason: Exclude<SampleReason, 'OFFERTE'>
+  note: string | null
+}
+
+/**
+ * Echantillons saisis à la main (sorties de stock du mois). null tant que la
+ * migration 20261212180000_echantillons n'est pas appliquée.
+ */
+export async function getSampleExits(
+  producerId: string,
+  year: number,
+  month: number
+): Promise<SampleExit[] | null> {
+  try {
+    const rows = await prisma.stockMovement.findMany({
+      where: {
+        product: { producerId },
+        reason: { in: SAMPLE_REASONS },
+        createdAt: { gte: zurichMonthStart(year, month), lt: zurichMonthStart(year, month + 1) },
+      },
+      orderBy: { createdAt: 'asc' },
+      select: {
+        id: true,
+        createdAt: true,
+        delta: true,
+        reason: true,
+        note: true,
+        product: { select: { id: true, name: true, articleNumber: true, bottlesPerUnit: true } },
+      },
+    })
+    return rows.map((r) => ({
+      id: r.id,
+      date: r.createdAt,
+      productId: r.product.id,
+      articleNumber: r.product.articleNumber,
+      productName: r.product.name,
+      quantity: -r.delta,
+      bottles: -r.delta * (r.product.bottlesPerUnit || 1),
+      reason: r.reason as SampleExit['reason'],
+      note: r.note,
+    }))
+  } catch {
+    return null
+  }
+}
+
 /** Décompte d'un producteur pour un mois, à la date d'expédition. */
 export async function getConsignmentStatement(
   producerId: string,
   year: number,
-  month: number
+  month: number,
+  exits: SampleExit[] | null = null
 ): Promise<ConsignmentStatement> {
-  return consignmentStatement(
-    await loadLines(producerId, zurichMonthStart(year, month), zurichMonthStart(year, month + 1))
+  const lines = await loadLines(
+    producerId,
+    zurichMonthStart(year, month),
+    zurichMonthStart(year, month + 1)
   )
+  const samples: SampleInput[] = (exits ?? []).map((e) => ({
+    productId: e.productId,
+    productName: e.productName,
+    articleNumber: e.articleNumber,
+    bottles: e.bottles,
+    reason: e.reason,
+  }))
+  return consignmentStatement(lines, samples)
+}
+
+/** Produits du producteur, pour saisir un échantillon. */
+export async function getProducerProducts(producerId: string) {
+  return prisma.product.findMany({
+    where: { producerId, archived: false },
+    orderBy: { name: 'asc' },
+    select: { id: true, name: true, bottlesPerUnit: true, stock: true },
+  })
 }
 
 export type ConsignmentPayment = {
