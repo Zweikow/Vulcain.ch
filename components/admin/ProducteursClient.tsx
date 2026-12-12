@@ -25,6 +25,7 @@ export interface ProducerItem {
   description?: string | null
   region?: string | null
   photoUrl?: string | null
+  purchaseDiscountPercent?: number | null
   _count: { products: number }
 }
 
@@ -45,6 +46,7 @@ export function ProducteursClient({
     description: '',
     region: '',
     photoUrl: '',
+    purchaseDiscountPercent: '',
   })
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null)
 
@@ -69,6 +71,10 @@ export function ProducteursClient({
       description: p.description || '',
       region: p.region || '',
       photoUrl: p.photoUrl || '',
+      purchaseDiscountPercent:
+        p.purchaseDiscountPercent === null || p.purchaseDiscountPercent === undefined
+          ? ''
+          : String(p.purchaseDiscountPercent),
     })
     setError('')
   }
@@ -82,6 +88,9 @@ export function ProducteursClient({
         description: editForm.description.trim() ? editForm.description : null,
         region: editForm.region.trim() ? editForm.region : null,
         photoUrl: editForm.photoUrl.trim() ? editForm.photoUrl : null,
+        purchaseDiscountPercent: editForm.purchaseDiscountPercent.trim()
+          ? Number(editForm.purchaseDiscountPercent)
+          : null,
       })
       if (res?.error) {
         setError(res.error)
@@ -371,6 +380,40 @@ export function ProducteursClient({
                     placeholder="Ex. /images/histoire/jacques-perritaz.jpg"
                   />
                 </div>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="purchaseDiscountPercent"
+                  className="block font-medium text-text-primary dark:text-text-primary-dark mb-1"
+                >
+                  Prix d&apos;achat en pourcentage (facultatif)
+                </label>
+                <div className="flex items-center gap-2">
+                  <span className="text-text-secondary dark:text-text-secondary-dark">
+                    Prix de vente moins
+                  </span>
+                  <input
+                    id="purchaseDiscountPercent"
+                    type="number"
+                    inputMode="numeric"
+                    min={0}
+                    max={100}
+                    step={1}
+                    value={editForm.purchaseDiscountPercent}
+                    onChange={(e) =>
+                      setEditForm((prev) => ({ ...prev, purchaseDiscountPercent: e.target.value }))
+                    }
+                    className="input-field w-20 text-xs tabular-nums"
+                    placeholder="20"
+                  />
+                  <span className="text-text-secondary dark:text-text-secondary-dark">%</span>
+                </div>
+                <p className="text-[11px] text-text-tertiary mt-1">
+                  Pour un producteur payé sur le prix de vente : le prix d&apos;achat de chaque
+                  bouteille vendue est le prix privé ou le prix pro du client, moins ce pourcentage.
+                  Laissez vide pour utiliser le prix d&apos;achat fixe saisi sur chaque produit.
+                </p>
               </div>
 
               <div>

@@ -6,7 +6,7 @@ import { requireCapability } from '@/lib/guards'
 import { can } from '@/lib/permissions'
 import { nextNumber, SERIES } from '@/lib/numbering'
 import { getSettings } from '@/lib/settings'
-import { shippingCentsFor, orderVatCents, formatCHF } from '@/lib/money'
+import { shippingCentsFor, orderVatCents, formatCHF, purchaseUnitCents } from '@/lib/money'
 import { recordAudit } from '@/lib/audit'
 import { notifyOrderPlaced } from '@/lib/notifications'
 import { companySchema } from '@/lib/validations'
@@ -105,6 +105,7 @@ export async function createManualOrder(input: CreateManualOrderInput) {
           slug: true,
           priceCents: true,
           purchasePriceCents: true,
+          producer: { select: { purchaseDiscountPercent: true } },
           stock: true,
           bottlesPerUnit: true,
         },
@@ -131,7 +132,12 @@ export async function createManualOrder(input: CreateManualOrderInput) {
           productId: prod.id,
           productName: item.productName || prod.name,
           listPriceCents: listPrice,
-          purchasePriceCents: prod.purchasePriceCents,
+          // Saisie manuelle : le prix appliqué fait foi, une ligne offerte (0) se paie au tarif public
+          purchasePriceCents: purchaseUnitCents(
+            prod.purchasePriceCents,
+            appliedPrice > 0 ? appliedPrice : listPrice,
+            prod.producer?.purchaseDiscountPercent
+          ),
           unitPriceCents: appliedPrice,
           quantity: item.quantity,
           bottlesPerUnit: prod.bottlesPerUnit || 1,

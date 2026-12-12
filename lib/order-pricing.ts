@@ -1,7 +1,7 @@
 import { ClientType, AuditAction, AuditTargetType, Prisma } from '@prisma/client'
 import { prisma } from '@/lib/prisma'
 import { getSettings } from '@/lib/settings'
-import { proUnitPriceCents, shippingCentsFor, orderVatCents } from '@/lib/money'
+import { proUnitPriceCents, purchaseUnitCents, shippingCentsFor, orderVatCents } from '@/lib/money'
 import { recordAudit } from '@/lib/audit'
 
 export interface RecalculateOrderPricingOptions {
@@ -30,7 +30,11 @@ export async function recalculateOrderPricing(
     const order = await db.order.findUnique({
       where: { id: orderId },
       include: {
-        items: true,
+        items: {
+          include: {
+            product: { select: { producer: { select: { purchaseDiscountPercent: true } } } },
+          },
+        },
         customer: {
           select: {
             id: true,
@@ -71,9 +75,21 @@ export async function recalculateOrderPricing(
       subtotalCents += unitPriceCents * item.quantity
       discountCents += (item.listPriceCents - unitPriceCents) * item.quantity
 
+      // Producteur payé au pourcentage : son prix suit le tarif du client.
+      // Sans taux, le prix d'achat figé à la commande reste tel quel.
+      const tariffCents =
+        isPro && effectiveProRate !== null
+          ? proUnitPriceCents(item.listPriceCents, effectiveProRate)
+          : item.listPriceCents
+      const purchasePriceCents = purchaseUnitCents(
+        item.purchasePriceCents,
+        tariffCents,
+        item.product?.producer?.purchaseDiscountPercent
+      )
+
       await db.orderItem.update({
         where: { id: item.id },
-        data: { unitPriceCents },
+        data: { unitPriceCents, purchasePriceCents },
       })
     }
 
