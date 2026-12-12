@@ -107,14 +107,17 @@ export default async function FinancesPage({
             d&apos;expédition
           </p>
         </div>
-        <div className="flex flex-col items-start gap-3 md:items-end">
-          <nav aria-label="Période" className="flex flex-wrap gap-2">
+        <div className="flex min-w-0 flex-col items-stretch gap-3 md:items-end">
+          <nav
+            aria-label="Période"
+            className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:justify-end md:overflow-visible md:px-0 md:pb-0"
+          >
             {FINANCE_PERIODS.map(({ value, label }) => (
               <Link
                 key={value}
                 href={`/admin/finances?periode=${value}`}
                 aria-current={periode === value ? 'page' : undefined}
-                className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
+                className={`shrink-0 whitespace-nowrap rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
                   periode === value
                     ? 'bg-primary text-text-on-primary'
                     : 'border border-border bg-bg-card text-text-secondary hover:bg-primary/10 dark:border-border-dark dark:bg-bg-card-dark dark:text-text-secondary-dark'
@@ -182,23 +185,23 @@ export default async function FinancesPage({
         </div>
       )}
 
-      <div className="mb-6 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
+      <div className="mb-6 grid grid-cols-2 gap-3 md:gap-4 xl:grid-cols-4">
         {kpis.map((kpi) => {
           const Icon = kpi.icon
           return (
-            <div key={kpi.label} className="card flex flex-col justify-between p-5">
+            <div key={kpi.label} className="card flex min-w-0 flex-col justify-between p-3 md:p-5">
               <div className="flex items-start justify-between gap-2">
                 <span className="text-[11px] font-semibold uppercase tracking-[.08em] text-text-tertiary dark:text-text-tertiary-dark">
                   {kpi.label}
                 </span>
-                <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary-text dark:bg-primary/15">
+                <div className="hidden h-7 w-7 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary-text dark:bg-primary/15 sm:flex">
                   <Icon className="h-4 w-4" />
                 </div>
               </div>
-              <p className="tabular mt-2 font-display text-2xl font-semibold text-text-primary dark:text-text-primary-dark">
+              <p className="tabular mt-2 truncate font-display text-lg font-semibold text-text-primary dark:text-text-primary-dark md:text-2xl">
                 {kpi.value}
               </p>
-              <p className="mt-2 text-xs text-text-secondary dark:text-text-secondary-dark">
+              <p className="mt-1 text-[11px] leading-snug text-text-secondary dark:text-text-secondary-dark md:mt-2 md:text-xs">
                 {kpi.detail}
               </p>
             </div>
@@ -206,12 +209,36 @@ export default async function FinancesPage({
         })}
       </div>
 
-      <section className="card mb-6 p-5">
+      <section className="card mb-6 p-4 md:p-5">
         <h2 className="mb-4 text-[16px] font-semibold text-text-primary dark:text-text-primary-dark">
           Mois par mois
         </h2>
         <MonthChart months={data.months} />
-        <div className="mt-6 overflow-x-auto">
+        <ul className="mt-5 divide-y divide-border/60 dark:divide-border-dark/60 md:hidden">
+          {[...data.months].reverse().map((m) => (
+            <li key={m.key} className="py-2.5">
+              <div className="flex items-baseline justify-between gap-3">
+                <span className="text-sm font-medium capitalize text-text-primary dark:text-text-primary-dark">
+                  {m.label}
+                </span>
+                <span
+                  className={`tabular text-sm font-semibold ${marginClass(m.grossMarginCents)}`}
+                >
+                  {formatCHF(m.grossMarginCents)}
+                  {m.missingCostLines > 0 && <span className="ml-0.5 text-text-warning">*</span>}
+                </span>
+              </div>
+              <div className="tabular mt-0.5 flex justify-between gap-3 text-xs text-text-secondary dark:text-text-secondary-dark">
+                <span>
+                  {m.orderCount} cmd · CA {formatCHF(m.revenueCents)}
+                  {m.shippingCents > 0 ? ` · port ${formatCHF(m.shippingCents)}` : ''}
+                </span>
+                <span>{formatPermille(m.marginPermille)}</span>
+              </div>
+            </li>
+          ))}
+        </ul>
+        <div className="mt-6 hidden overflow-x-auto md:block">
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-border text-left text-xs uppercase tracking-wider text-text-tertiary dark:border-border-dark dark:text-text-tertiary-dark">
@@ -260,7 +287,7 @@ export default async function FinancesPage({
         </div>
       </section>
 
-      <section className="card p-5">
+      <section className="card p-4 md:p-5">
         <h2 className="mb-1 text-[16px] font-semibold text-text-primary dark:text-text-primary-dark">
           Par produit
         </h2>
@@ -272,72 +299,133 @@ export default async function FinancesPage({
             Aucune vente expédiée sur la période.
           </p>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b border-border text-left text-xs uppercase tracking-wider text-text-tertiary dark:border-border-dark dark:text-text-tertiary-dark">
-                  <th className="py-2 pr-3 font-semibold">Produit</th>
-                  <th className="py-2 pr-3 text-right font-semibold">Qté</th>
-                  <th className="py-2 pr-3 text-right font-semibold">CA</th>
-                  <th className="py-2 pr-3 text-right font-semibold">Coût</th>
-                  <th className="py-2 pr-3 text-right font-semibold">Marge brute</th>
-                  <th className="py-2 text-right font-semibold">Marge</th>
-                </tr>
-              </thead>
-              <tbody>
-                {data.products.map((p) => (
-                  <tr
-                    key={p.productId}
-                    className={`border-b border-border/60 last:border-0 dark:border-border-dark/60 ${
-                      p.missingCost ? 'bg-[#FFF8E1] dark:bg-[#3d2a0a]' : ''
-                    }`}
-                  >
-                    <td className="py-2 pr-3 text-text-primary dark:text-text-primary-dark">
+          <>
+            <ul className="divide-y divide-border/60 dark:divide-border-dark/60 md:hidden">
+              {data.products.map((p) => (
+                <li
+                  key={p.productId}
+                  className={`-mx-2 rounded px-2 py-2.5 ${p.missingCost ? 'bg-[#FFF8E1] dark:bg-[#3d2a0a]' : ''}`}
+                >
+                  <div className="flex items-baseline justify-between gap-3">
+                    <span className="min-w-0 text-sm text-text-primary dark:text-text-primary-dark">
                       {p.productName}
-                      {p.missingCost && (
-                        <span className="ml-2 text-xs font-medium text-text-warning dark:text-[#FF9800]">
-                          prix d&apos;achat manquant
-                        </span>
-                      )}
-                    </td>
-                    <td className="tabular py-2 pr-3 text-right">{p.quantity}</td>
-                    <td className="tabular py-2 pr-3 text-right">{formatCHF(p.revenueCents)}</td>
-                    <td className="tabular py-2 pr-3 text-right">{formatCHF(p.costCents)}</td>
-                    <td
-                      className={`tabular py-2 pr-3 text-right font-medium ${marginClass(p.grossMarginCents)}`}
+                    </span>
+                    <span
+                      className={`tabular shrink-0 text-sm font-semibold ${marginClass(p.grossMarginCents)}`}
                     >
                       {formatCHF(p.grossMarginCents)}
-                    </td>
-                    <td className="tabular py-2 text-right">{formatPermille(p.marginPermille)}</td>
-                  </tr>
-                ))}
-              </tbody>
-              <tfoot className="text-text-secondary dark:text-text-secondary-dark">
-                {data.promoCents > 0 && (
-                  <tr className="border-t border-border dark:border-border-dark">
-                    <td className="py-2 pr-3" colSpan={2}>
-                      Codes promo
-                    </td>
-                    <td className="tabular py-2 pr-3 text-right">-{formatCHF(data.promoCents)}</td>
-                    <td />
-                    <td className="tabular py-2 pr-3 text-right">-{formatCHF(data.promoCents)}</td>
-                    <td />
-                  </tr>
-                )}
-                <tr className="border-t border-border font-semibold text-text-primary dark:border-border-dark dark:text-text-primary-dark">
-                  <td className="py-2 pr-3" colSpan={2}>
-                    Total
-                  </td>
-                  <td className="tabular py-2 pr-3 text-right">{formatCHF(s.revenueCents)}</td>
-                  <td className="tabular py-2 pr-3 text-right">{formatCHF(s.costCents)}</td>
-                  <td className={`tabular py-2 pr-3 text-right ${marginClass(s.grossMarginCents)}`}>
+                    </span>
+                  </div>
+                  <div className="tabular mt-0.5 flex justify-between gap-3 text-xs text-text-secondary dark:text-text-secondary-dark">
+                    <span>
+                      {p.quantity} × · CA {formatCHF(p.revenueCents)} · coût{' '}
+                      {formatCHF(p.costCents)}
+                    </span>
+                    <span>{formatPermille(p.marginPermille)}</span>
+                  </div>
+                  {p.missingCost && (
+                    <p className="mt-0.5 text-xs font-medium text-text-warning dark:text-[#FF9800]">
+                      prix d&apos;achat manquant
+                    </p>
+                  )}
+                </li>
+              ))}
+              {data.promoCents > 0 && (
+                <li className="tabular flex justify-between py-2.5 text-sm text-text-secondary dark:text-text-secondary-dark">
+                  <span>Codes promo</span>
+                  <span>-{formatCHF(data.promoCents)}</span>
+                </li>
+              )}
+              <li className="pt-3">
+                <div className="tabular flex justify-between text-sm font-semibold text-text-primary dark:text-text-primary-dark">
+                  <span>Total</span>
+                  <span className={marginClass(s.grossMarginCents)}>
                     {formatCHF(s.grossMarginCents)}
-                  </td>
-                  <td className="tabular py-2 text-right">{formatPermille(s.marginPermille)}</td>
-                </tr>
-              </tfoot>
-            </table>
-          </div>
+                  </span>
+                </div>
+                <div className="tabular mt-0.5 flex justify-between text-xs text-text-secondary dark:text-text-secondary-dark">
+                  <span>
+                    CA {formatCHF(s.revenueCents)} · coût {formatCHF(s.costCents)}
+                  </span>
+                  <span>{formatPermille(s.marginPermille)}</span>
+                </div>
+              </li>
+            </ul>
+            <div className="hidden overflow-x-auto md:block">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b border-border text-left text-xs uppercase tracking-wider text-text-tertiary dark:border-border-dark dark:text-text-tertiary-dark">
+                    <th className="py-2 pr-3 font-semibold">Produit</th>
+                    <th className="py-2 pr-3 text-right font-semibold">Qté</th>
+                    <th className="py-2 pr-3 text-right font-semibold">CA</th>
+                    <th className="py-2 pr-3 text-right font-semibold">Coût</th>
+                    <th className="py-2 pr-3 text-right font-semibold">Marge brute</th>
+                    <th className="py-2 text-right font-semibold">Marge</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {data.products.map((p) => (
+                    <tr
+                      key={p.productId}
+                      className={`border-b border-border/60 last:border-0 dark:border-border-dark/60 ${
+                        p.missingCost ? 'bg-[#FFF8E1] dark:bg-[#3d2a0a]' : ''
+                      }`}
+                    >
+                      <td className="py-2 pr-3 text-text-primary dark:text-text-primary-dark">
+                        {p.productName}
+                        {p.missingCost && (
+                          <span className="ml-2 text-xs font-medium text-text-warning dark:text-[#FF9800]">
+                            prix d&apos;achat manquant
+                          </span>
+                        )}
+                      </td>
+                      <td className="tabular py-2 pr-3 text-right">{p.quantity}</td>
+                      <td className="tabular py-2 pr-3 text-right">{formatCHF(p.revenueCents)}</td>
+                      <td className="tabular py-2 pr-3 text-right">{formatCHF(p.costCents)}</td>
+                      <td
+                        className={`tabular py-2 pr-3 text-right font-medium ${marginClass(p.grossMarginCents)}`}
+                      >
+                        {formatCHF(p.grossMarginCents)}
+                      </td>
+                      <td className="tabular py-2 text-right">
+                        {formatPermille(p.marginPermille)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+                <tfoot className="text-text-secondary dark:text-text-secondary-dark">
+                  {data.promoCents > 0 && (
+                    <tr className="border-t border-border dark:border-border-dark">
+                      <td className="py-2 pr-3" colSpan={2}>
+                        Codes promo
+                      </td>
+                      <td className="tabular py-2 pr-3 text-right">
+                        -{formatCHF(data.promoCents)}
+                      </td>
+                      <td />
+                      <td className="tabular py-2 pr-3 text-right">
+                        -{formatCHF(data.promoCents)}
+                      </td>
+                      <td />
+                    </tr>
+                  )}
+                  <tr className="border-t border-border font-semibold text-text-primary dark:border-border-dark dark:text-text-primary-dark">
+                    <td className="py-2 pr-3" colSpan={2}>
+                      Total
+                    </td>
+                    <td className="tabular py-2 pr-3 text-right">{formatCHF(s.revenueCents)}</td>
+                    <td className="tabular py-2 pr-3 text-right">{formatCHF(s.costCents)}</td>
+                    <td
+                      className={`tabular py-2 pr-3 text-right ${marginClass(s.grossMarginCents)}`}
+                    >
+                      {formatCHF(s.grossMarginCents)}
+                    </td>
+                    <td className="tabular py-2 text-right">{formatPermille(s.marginPermille)}</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </>
         )}
       </section>
     </div>
@@ -356,7 +444,7 @@ function MonthChart({ months }: { months: MonthRow[] }) {
   }
   return (
     <div>
-      <div className="flex h-48 items-end gap-1.5">
+      <div className="flex h-40 items-end gap-1 md:h-48 md:gap-1.5">
         {months.map((m) => {
           const margin = Math.max(0, m.grossMarginCents)
           return (
@@ -378,11 +466,11 @@ function MonthChart({ months }: { months: MonthRow[] }) {
           )
         })}
       </div>
-      <div className="mt-2 flex gap-1.5">
+      <div className="mt-2 flex gap-1 md:gap-1.5">
         {months.map((m) => (
           <div
             key={m.key}
-            className="flex-1 truncate text-center text-[10px] capitalize text-text-tertiary dark:text-text-tertiary-dark"
+            className="flex-1 overflow-hidden text-center text-[9px] capitalize text-text-tertiary dark:text-text-tertiary-dark md:text-[10px]"
           >
             {m.label.split(' ')[0]}
           </div>
