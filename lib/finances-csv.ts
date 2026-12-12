@@ -48,7 +48,10 @@ export function csvAmount(cents: number): string {
 export function csvCell(value: string | number | null | undefined): string {
   const s = value === null || value === undefined ? '' : String(value)
   // Une cellule qui commence par = + - @ serait lue comme une formule par Excel
-  const safe = /^[=+@]/.test(s) || /^-[^\d]/.test(s) ? `'${s}` : s
+  // Seuls un nombre entier et le tiret seul (« - ») échappent à la protection :
+  // un nom de client comme « -1+... » serait sinon pris pour une formule.
+  const isPlainValue = /^-?\d+(\.\d+)?$/.test(s) || s === '-'
+  const safe = !isPlainValue && /^[=+\-@\t\r＝＋－＠]/.test(s) ? `'${s}` : s
   return /[;"\r\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe
 }
 

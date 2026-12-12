@@ -38,6 +38,9 @@ describe('lib/finances-csv', () => {
     expect(csvCell('=SOMME(A1)')).toBe("'=SOMME(A1)")
     expect(csvCell('-5.00')).toBe('-5.00')
     expect(csvCell('-')).toBe('-')
+    expect(csvCell('-1+1')).toBe("'-1+1")
+    expect(csvCell('＝HYPERLINK()')).toBe("'＝HYPERLINK()")
+    expect(csvCell('\tcmd')).toBe("'\tcmd")
     expect(csvCell(null)).toBe('')
   })
 
