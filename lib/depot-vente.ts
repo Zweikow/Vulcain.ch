@@ -114,6 +114,15 @@ export function consignmentStatement(lines: ConsignmentLineInput[]): Consignment
   }
 }
 
+/** Premier décompte officiel : décembre 2026 (décision d'Hugo, le passé est soldé). */
+export const FIRST_STATEMENT_MONTH = { year: 2026, month: 11 }
+
+/** Mois ramené au premier décompte officiel s'il est antérieur. */
+export function clampToFirstMonth(ym: { year: number; month: number }) {
+  const f = FIRST_STATEMENT_MONTH
+  return ym.year * 12 + ym.month < f.year * 12 + f.month ? { ...f } : ym
+}
+
 /** « 2026-11 » → { year, month (0-11) }, ou null si invalide. */
 export function parseMonth(
   value: string | undefined | null

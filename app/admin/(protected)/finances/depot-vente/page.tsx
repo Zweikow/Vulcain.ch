@@ -5,7 +5,14 @@ import { requireCapability } from '@/lib/guards'
 import { can } from '@/lib/permissions'
 import { deliveryNoteSender } from '@/lib/delivery-note'
 import { zurichYearMonth } from '@/lib/finances'
-import { formatMonthKey, parseMonth, statementDueDate, statementReference } from '@/lib/depot-vente'
+import {
+  clampToFirstMonth,
+  FIRST_STATEMENT_MONTH,
+  formatMonthKey,
+  parseMonth,
+  statementDueDate,
+  statementReference,
+} from '@/lib/depot-vente'
 import { getConsignmentProducers, getConsignmentStatement } from '@/lib/depot-vente-data'
 import { MONTH_NAMES } from '@/lib/finances-xlsx'
 import { DecompteDocument } from '@/components/admin/DecompteDocument'
@@ -29,11 +36,13 @@ export default async function DepotVentePage({
   // Par défaut : le mois précédent, celui qu'on règle avant le 10
   const now = zurichYearMonth(new Date())
   const previous = { year: now.month === 0 ? now.year - 1 : now.year, month: (now.month + 11) % 12 }
-  const { year, month } = parseMonth(params.mois) ?? previous
+  const { year, month } = clampToFirstMonth(parseMonth(params.mois) ?? previous)
   const producer = producers.find((p) => p.id === params.producteur) ?? producers[0]
 
-  // Treize derniers mois, du plus récent au plus ancien
-  const months = Array.from({ length: 13 }, (_, i) => {
+  // Du mois en cours au premier décompte officiel, du plus récent au plus ancien
+  const first = FIRST_STATEMENT_MONTH.year * 12 + FIRST_STATEMENT_MONTH.month
+  const count = Math.max(1, now.year * 12 + now.month - first + 1)
+  const months = Array.from({ length: count }, (_, i) => {
     const m = now.month - i
     const y = now.year + Math.floor(m / 12)
     const mm = ((m % 12) + 12) % 12

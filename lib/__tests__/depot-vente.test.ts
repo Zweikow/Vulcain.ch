@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import {
+  clampToFirstMonth,
   consignmentStatement,
   parseMonth,
   statementDueDate,
@@ -76,6 +77,11 @@ describe('référence, mois et échéance', () => {
   it('nomme le décompte par mois et producteur', () => {
     expect(statementReference('Jacques Perritaz', 2026, 10)).toBe('DEC-2026-11-PERRITAZ')
     expect(statementReference('Domaine Hélène', 2026, 0)).toBe('DEC-2026-01-HELENE')
+  })
+
+  it('commence les décomptes officiels en décembre 2026', () => {
+    expect(clampToFirstMonth({ year: 2026, month: 10 })).toEqual({ year: 2026, month: 11 })
+    expect(clampToFirstMonth({ year: 2027, month: 0 })).toEqual({ year: 2027, month: 0 })
   })
 
   it('fixe l échéance au 10 du mois suivant', () => {
