@@ -24,4 +24,10 @@ describe('purchaseUnitCents (prix d achat figé sur la ligne)', () => {
   it('un taux de 0 % rend le tarif entier', () => {
     expect(purchaseUnitCents(500, 1500, 0)).toBe(1500)
   })
+
+  it('ne paie pas une bouteille offerte au producteur en dépôt-vente', () => {
+    expect(purchaseUnitCents(0, 1800, 20, true)).toBe(0)
+    // Marchandise achetée ferme : la bouteille offerte garde son coût
+    expect(purchaseUnitCents(900, 1800, null, true)).toBe(900)
+  })
 })

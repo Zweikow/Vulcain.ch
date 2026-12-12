@@ -11,17 +11,22 @@ export function proUnitPriceCents(publicCents: number, proRatePercent: number): 
  * - Producteur payé au pourcentage (Producer.purchaseDiscountPercent, ex. 20) :
  *   tarif du client (prix privé affiché, ou prix pro) moins ce pourcentage.
  *   Les promotions de la boutique ne le changent pas : c'est la cidrerie qui
- *   les offre, et une bouteille offerte se paie quand même au producteur.
- * - Sinon : le prix d'achat fixe saisi sur le produit.
+ *   les décide, sa marge baisse mais le prix d'achat reste le même.
+ *   Une bouteille offerte (prix appliqué nul) n'est pas payée au producteur :
+ *   elle sort du dépôt comme bouteille de dégustation (décision du 12-12-2026).
+ * - Sinon : le prix d'achat fixe saisi sur le produit, offerte ou non (la
+ *   marchandise a été achetée).
  */
 export function purchaseUnitCents(
   productPurchaseCents: number,
   tariffCents: number,
-  producerDiscountPercent: number | null | undefined
+  producerDiscountPercent: number | null | undefined,
+  offered = false
 ): number {
   if (producerDiscountPercent === null || producerDiscountPercent === undefined) {
     return productPurchaseCents
   }
+  if (offered) return 0
   return Math.round((tariffCents * (100 - producerDiscountPercent)) / 100)
 }
 

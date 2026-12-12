@@ -62,9 +62,10 @@ export async function recalculateOrderPricing(
 
     for (const item of order.items) {
       let unitPriceCents: number
+      const offered = item.unitPriceCents === 0 && item.productName.toLowerCase().includes('offert')
 
       // Si l'article était un cadeau promotionnel gratuit, on conserve son prix nul
-      if (item.unitPriceCents === 0 && item.productName.toLowerCase().includes('offert')) {
+      if (offered) {
         unitPriceCents = 0
       } else if (isPro && effectiveProRate !== null) {
         unitPriceCents = proUnitPriceCents(item.listPriceCents, effectiveProRate)
@@ -84,7 +85,8 @@ export async function recalculateOrderPricing(
       const purchasePriceCents = purchaseUnitCents(
         item.purchasePriceCents,
         tariffCents,
-        item.product?.producer?.purchaseDiscountPercent
+        item.product?.producer?.purchaseDiscountPercent,
+        offered
       )
 
       await db.orderItem.update({

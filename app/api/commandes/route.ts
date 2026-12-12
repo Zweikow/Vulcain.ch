@@ -195,7 +195,13 @@ export async function POST(request: NextRequest) {
               productId: product.id,
               productName: `${product.name} — ${promo.name} (${freeUnits} offert${freeUnits > 1 ? 's' : ''})`,
               listPriceCents: product.priceCents,
-              purchasePriceCents,
+              // Bouteille offerte : non payée au producteur en dépôt-vente
+              purchasePriceCents: purchaseUnitCents(
+                product.purchasePriceCents,
+                unitPriceCents,
+                product.producer?.purchaseDiscountPercent,
+                true
+              ),
               unitPriceCents: 0,
               quantity: freeUnits,
               bottlesPerUnit,

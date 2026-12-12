@@ -132,11 +132,13 @@ export async function createManualOrder(input: CreateManualOrderInput) {
           productId: prod.id,
           productName: item.productName || prod.name,
           listPriceCents: listPrice,
-          // Saisie manuelle : le prix appliqué fait foi, une ligne offerte (0) se paie au tarif public
+          // Saisie manuelle : le prix appliqué fait foi. Une ligne offerte (0)
+          // n'est pas payée au producteur en dépôt-vente.
           purchasePriceCents: purchaseUnitCents(
             prod.purchasePriceCents,
-            appliedPrice > 0 ? appliedPrice : listPrice,
-            prod.producer?.purchaseDiscountPercent
+            appliedPrice,
+            prod.producer?.purchaseDiscountPercent,
+            appliedPrice === 0
           ),
           unitPriceCents: appliedPrice,
           quantity: item.quantity,
