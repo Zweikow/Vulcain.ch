@@ -1,9 +1,9 @@
 'use client'
 
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
-import { usePathname } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import { useTheme } from '@/components/ThemeProvider'
 import { Sun, Moon, Menu, X, ChevronDown, ArrowUpRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -16,7 +16,28 @@ export default function Header() {
   const { theme, toggle } = useTheme()
   const isDark = theme === 'dark'
   const pathname = usePathname()
+  const router = useRouter()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+
+  // Raccourci discret vers le back-office : 5 clics sur le logo en moins de 2 s.
+  // Ce n'est qu'un raccourci, la protection de /admin reste assurée par le middleware.
+  const logoClicks = useRef({ count: 0, first: 0 })
+
+  const handleLogoClick = (event: React.MouseEvent<HTMLAnchorElement>) => {
+    const now = Date.now()
+    const clicks = logoClicks.current
+    if (clicks.count === 0 || now - clicks.first > 2000) {
+      clicks.count = 1
+      clicks.first = now
+      return
+    }
+    clicks.count += 1
+    if (clicks.count >= 5) {
+      clicks.count = 0
+      event.preventDefault()
+      router.push('/admin')
+    }
+  }
 
   const links = [
     { label: 'Catalogue', href: '/#catalogue' },
@@ -39,7 +60,11 @@ export default function Header() {
         <div className="flex items-center justify-between h-16">
           {/* LOGO Artisanal */}
           <div className="flex items-center gap-3">
-            <Link href="/" className="flex items-center gap-2.5 group focus:outline-none">
+            <Link
+              href="/"
+              onClick={handleLogoClick}
+              className="flex items-center gap-2.5 group focus:outline-none"
+            >
               <div className="w-9 h-9 rounded-full overflow-hidden border border-border/80 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform shadow-xs">
                 <Image
                   src="/images/logo-drinkcider.svg"

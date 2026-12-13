@@ -5,6 +5,7 @@ import { z } from 'zod'
 import { prisma } from '@/lib/prisma'
 import { assertCapability } from '@/lib/guards'
 import { can } from '@/lib/permissions'
+import { purchaseUnitCents } from '@/lib/money'
 
 import { generateUniqueProductSlug, generateUniqueProducerSlug } from '@/lib/slug'
 
@@ -209,6 +210,29 @@ export async function createProducer(name: string) {
   }
 }
 
+/**
+ * Prix d'achat de référence affiché au catalogue. Pour un producteur payé au
+ * pourcentage (ex. Jacques Perritaz), il découle du prix public : la saisie
+ * manuelle est remplacée. Le prix réellement figé sur une commande suit, lui,
+ * le tarif du client (privé ou pro), voir purchaseUnitCents.
+ */
+async function referencePurchaseCents(data: {
+  priceCents: number
+  purchasePriceCents: number
+  producerId?: string | null
+}): Promise<number> {
+  if (!data.producerId) return data.purchasePriceCents
+  const producer = await prisma.producer.findUnique({
+    where: { id: data.producerId },
+    select: { purchaseDiscountPercent: true },
+  })
+  return purchaseUnitCents(
+    data.purchasePriceCents,
+    data.priceCents,
+    producer?.purchaseDiscountPercent
+  )
+}
+
 export async function createProduct(input: ProductInput) {
   const guard = await assertCapability(can.manageCatalogue)
   if (!guard.ok) return { error: guard.error }
@@ -228,6 +252,7 @@ export async function createProduct(input: ProductInput) {
         description: parsed.data.description || null,
         imageUrl: parsed.data.imageUrl || null,
         producerId: parsed.data.producerId || null,
+        purchasePriceCents: await referencePurchaseCents(parsed.data),
       },
     })
     revalidate(product.slug)
@@ -259,6 +284,7 @@ export async function updateProduct(id: string, input: ProductInput) {
         description: parsed.data.description || null,
         imageUrl: parsed.data.imageUrl || null,
         producerId: parsed.data.producerId || null,
+        purchasePriceCents: await referencePurchaseCents(parsed.data),
       },
       select: { slug: true },
     })

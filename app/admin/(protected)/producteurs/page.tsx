@@ -18,6 +18,7 @@ export default async function ProducteursPage() {
       description: true,
       region: true,
       photoUrl: true,
+      purchaseDiscountPercent: true,
       _count: { select: { products: true } },
     },
   })

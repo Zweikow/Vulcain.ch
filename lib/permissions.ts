@@ -21,6 +21,9 @@ export const can = {
   /** Tableau de bord : indicateurs et statistiques de vente. */
   seeDashboard: (role: Role) => role !== Role.PREPARATEUR,
 
+  /** Onglet Finances : coût d'achat, marge, bientôt charges et résultat net. Choix d'Hugo : administrateur et gestionnaire. */
+  seeFinances: (role: Role) => role !== Role.PREPARATEUR,
+
   /** Faire avancer une commande dans le flux de préparation. */
   advanceOrders: () => true,
 
