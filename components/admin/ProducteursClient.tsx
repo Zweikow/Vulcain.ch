@@ -25,6 +25,7 @@ export interface ProducerItem {
   description?: string | null
   region?: string | null
   photoUrl?: string | null
+  purchaseDiscountPercent?: number | null
   _count: { products: number }
 }
 
@@ -45,6 +46,8 @@ export function ProducteursClient({
     description: '',
     region: '',
     photoUrl: '',
+    consignment: false,
+    purchaseDiscountPercent: '',
   })
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null)
 
@@ -69,12 +72,21 @@ export function ProducteursClient({
       description: p.description || '',
       region: p.region || '',
       photoUrl: p.photoUrl || '',
+      consignment: p.purchaseDiscountPercent !== null && p.purchaseDiscountPercent !== undefined,
+      purchaseDiscountPercent:
+        p.purchaseDiscountPercent === null || p.purchaseDiscountPercent === undefined
+          ? ''
+          : String(p.purchaseDiscountPercent),
     })
     setError('')
   }
 
   const handleSaveEdit = () => {
     if (!editingProducer || !editForm.name.trim()) return
+    if (editForm.consignment && !editForm.purchaseDiscountPercent.trim()) {
+      setError('Indiquez le pourcentage déduit du prix de vente pour le dépôt-vente.')
+      return
+    }
     startTransition(async () => {
       setError('')
       const res = await updateProducer(editingProducer.id, {
@@ -82,6 +94,11 @@ export function ProducteursClient({
         description: editForm.description.trim() ? editForm.description : null,
         region: editForm.region.trim() ? editForm.region : null,
         photoUrl: editForm.photoUrl.trim() ? editForm.photoUrl : null,
+        // Achat ferme : pas de pourcentage, prix d'achat fixe par produit
+        purchaseDiscountPercent:
+          editForm.consignment && editForm.purchaseDiscountPercent.trim()
+            ? Number(editForm.purchaseDiscountPercent)
+            : null,
       })
       if (res?.error) {
         setError(res.error)
@@ -194,6 +211,12 @@ export function ProducteursClient({
                               ({p.region})
                             </span>
                           )}
+                          <div className="mt-0.5 text-[11px] text-text-secondary dark:text-text-secondary-dark">
+                            {p.purchaseDiscountPercent !== null &&
+                            p.purchaseDiscountPercent !== undefined
+                              ? `Dépôt-vente (prix de vente - ${p.purchaseDiscountPercent} %)`
+                              : 'Achat ferme'}
+                          </div>
                           <div className="text-[11px] text-text-tertiary font-mono">
                             /producteurs/{p.slug}
                           </div>
@@ -372,6 +395,95 @@ export function ProducteursClient({
                   />
                 </div>
               </div>
+
+              <fieldset>
+                <legend className="block font-medium text-text-primary dark:text-text-primary-dark mb-1">
+                  Mode d&apos;achat
+                </legend>
+                <div className="flex flex-col gap-2">
+                  <label className="flex items-start gap-2 cursor-pointer">
+                    <input
+                      type="radio"
+                      name="supplyMode"
+                      checked={!editForm.consignment}
+                      onChange={() => setEditForm((prev) => ({ ...prev, consignment: false }))}
+                      className="mt-0.5"
+                    />
+                    <span>
+                      <span className="font-medium text-text-primary dark:text-text-primary-dark">
+                        Achat ferme
+                      </span>
+                      <span className="block text-[11px] text-text-tertiary">
+                        La marchandise est achetée et payée au réassort. Prix d&apos;achat fixe,
+                        saisi sur chaque produit.
+                      </span>
+                    </span>
+                  </label>
+                  <label className="flex items-start gap-2 cursor-pointer">
+                    <input
+                      type="radio"
+                      name="supplyMode"
+                      checked={editForm.consignment}
+                      onChange={() =>
+                        setEditForm((prev) => ({
+                          ...prev,
+                          consignment: true,
+                          purchaseDiscountPercent: prev.purchaseDiscountPercent || '20',
+                        }))
+                      }
+                      className="mt-0.5"
+                    />
+                    <span>
+                      <span className="font-medium text-text-primary dark:text-text-primary-dark">
+                        Dépôt-vente
+                      </span>
+                      <span className="block text-[11px] text-text-tertiary">
+                        On vend dans le stock du producteur et on lui paie chaque mois les
+                        bouteilles vendues (Finances, Décompte dépôt-vente).
+                      </span>
+                    </span>
+                  </label>
+                </div>
+                {editForm.consignment && (
+                  <div className="mt-3">
+                    <label
+                      htmlFor="purchaseDiscountPercent"
+                      className="block font-medium text-text-primary dark:text-text-primary-dark mb-1"
+                    >
+                      Prix d&apos;achat
+                    </label>
+                    <div className="flex items-center gap-2">
+                      <span className="text-text-secondary dark:text-text-secondary-dark">
+                        Prix de vente moins
+                      </span>
+                      <input
+                        id="purchaseDiscountPercent"
+                        type="number"
+                        inputMode="numeric"
+                        min={0}
+                        max={100}
+                        step={1}
+                        value={editForm.purchaseDiscountPercent}
+                        onChange={(e) =>
+                          setEditForm((prev) => ({
+                            ...prev,
+                            purchaseDiscountPercent: e.target.value,
+                          }))
+                        }
+                        className="input-field w-20 text-xs tabular-nums"
+                        placeholder="20"
+                        required
+                      />
+                      <span className="text-text-secondary dark:text-text-secondary-dark">%</span>
+                    </div>
+                    <p className="text-[11px] text-text-tertiary mt-1">
+                      Le prix d&apos;achat de chaque bouteille vendue est le prix privé ou le prix
+                      pro du client, moins ce pourcentage. Les bouteilles offertes ne sont pas
+                      payées.
+                    </p>
+                  </div>
+                )}
+              </fieldset>
 
               <div>
                 <label className="block font-medium text-text-primary dark:text-text-primary-dark mb-1">

@@ -25,6 +25,7 @@ import {
   PromoIcon,
   FacturesIcon,
   InstagramIcon,
+  MarginIcon,
 } from '@/components/admin/AdminIcons'
 
 const NAV_LINKS = [
@@ -55,6 +56,13 @@ const NAV_LINKS = [
     icon: FacturesIcon,
     exact: false,
     capability: can.seeFinancials,
+  },
+  {
+    href: '/admin/finances',
+    label: 'Finances',
+    icon: MarginIcon,
+    exact: false,
+    capability: can.seeFinances,
   },
   {
     href: '/admin/clients',

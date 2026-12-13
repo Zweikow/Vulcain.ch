@@ -1,7 +1,7 @@
 import { ClientType, AuditAction, AuditTargetType, Prisma } from '@prisma/client'
 import { prisma } from '@/lib/prisma'
 import { getSettings } from '@/lib/settings'
-import { proUnitPriceCents, shippingCentsFor, orderVatCents } from '@/lib/money'
+import { proUnitPriceCents, purchaseUnitCents, shippingCentsFor, orderVatCents } from '@/lib/money'
 import { recordAudit } from '@/lib/audit'
 
 export interface RecalculateOrderPricingOptions {
@@ -30,7 +30,11 @@ export async function recalculateOrderPricing(
     const order = await db.order.findUnique({
       where: { id: orderId },
       include: {
-        items: true,
+        items: {
+          include: {
+            product: { select: { producer: { select: { purchaseDiscountPercent: true } } } },
+          },
+        },
         customer: {
           select: {
             id: true,
@@ -58,9 +62,10 @@ export async function recalculateOrderPricing(
 
     for (const item of order.items) {
       let unitPriceCents: number
+      const offered = item.unitPriceCents === 0 && item.productName.toLowerCase().includes('offert')
 
       // Si l'article était un cadeau promotionnel gratuit, on conserve son prix nul
-      if (item.unitPriceCents === 0 && item.productName.toLowerCase().includes('offert')) {
+      if (offered) {
         unitPriceCents = 0
       } else if (isPro && effectiveProRate !== null) {
         unitPriceCents = proUnitPriceCents(item.listPriceCents, effectiveProRate)
@@ -71,9 +76,22 @@ export async function recalculateOrderPricing(
       subtotalCents += unitPriceCents * item.quantity
       discountCents += (item.listPriceCents - unitPriceCents) * item.quantity
 
+      // Producteur payé au pourcentage : son prix suit le tarif du client.
+      // Sans taux, le prix d'achat figé à la commande reste tel quel.
+      const tariffCents =
+        isPro && effectiveProRate !== null
+          ? proUnitPriceCents(item.listPriceCents, effectiveProRate)
+          : item.listPriceCents
+      const purchasePriceCents = purchaseUnitCents(
+        item.purchasePriceCents,
+        tariffCents,
+        item.product?.producer?.purchaseDiscountPercent,
+        offered
+      )
+
       await db.orderItem.update({
         where: { id: item.id },
-        data: { unitPriceCents },
+        data: { unitPriceCents, purchasePriceCents },
       })
     }
 

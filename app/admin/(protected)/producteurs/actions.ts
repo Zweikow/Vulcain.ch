@@ -5,6 +5,7 @@ import { z } from 'zod'
 import { prisma } from '@/lib/prisma'
 import { assertCapability } from '@/lib/guards'
 import { can } from '@/lib/permissions'
+import { purchaseUnitCents } from '@/lib/money'
 
 import { generateUniqueProducerSlug } from '@/lib/slug'
 
@@ -40,6 +41,13 @@ const updateProducerSchema = z.object({
   description: z.string().trim().max(2000, 'La description est trop longue').optional().nullable(),
   region: z.string().trim().max(100, 'La région est trop longue').optional().nullable(),
   photoUrl: z.string().trim().max(500, 'Le lien photo est trop long').optional().nullable(),
+  purchaseDiscountPercent: z
+    .number()
+    .int('Le pourcentage doit être un nombre entier')
+    .min(0, 'Le pourcentage doit être compris entre 0 et 100')
+    .max(100, 'Le pourcentage doit être compris entre 0 et 100')
+    .optional()
+    .nullable(),
 })
 
 export async function updateProducer(
@@ -49,6 +57,7 @@ export async function updateProducer(
     description?: string | null
     region?: string | null
     photoUrl?: string | null
+    purchaseDiscountPercent?: number | null
   }
 ) {
   const guard = await assertCapability(can.manageCatalogue)
@@ -58,14 +67,33 @@ export async function updateProducer(
   if (!parsed.success) return { error: parsed.error.issues[0]?.message || 'Données invalides' }
 
   try {
-    const producer = await prisma.producer.update({
-      where: { id },
-      data: {
-        name: parsed.data.name,
-        description: parsed.data.description ? parsed.data.description.trim() : null,
-        region: parsed.data.region ? parsed.data.region.trim() : null,
-        photoUrl: parsed.data.photoUrl ? parsed.data.photoUrl.trim() : null,
-      },
+    const discount = parsed.data.purchaseDiscountPercent ?? null
+    const producer = await prisma.$transaction(async (tx) => {
+      const updated = await tx.producer.update({
+        where: { id },
+        data: {
+          name: parsed.data.name,
+          description: parsed.data.description ? parsed.data.description.trim() : null,
+          region: parsed.data.region ? parsed.data.region.trim() : null,
+          photoUrl: parsed.data.photoUrl ? parsed.data.photoUrl.trim() : null,
+          purchaseDiscountPercent: discount,
+        },
+      })
+      // Producteur payé au pourcentage : le prix d'achat de référence de ses
+      // produits découle du prix public. Les commandes passées ne changent pas.
+      if (discount !== null) {
+        const products = await tx.product.findMany({
+          where: { producerId: id },
+          select: { id: true, priceCents: true },
+        })
+        for (const p of products) {
+          await tx.product.update({
+            where: { id: p.id },
+            data: { purchasePriceCents: purchaseUnitCents(0, p.priceCents, discount) },
+          })
+        }
+      }
+      return updated
     })
     revalidatePath('/admin/producteurs')
     revalidatePath('/admin/produits')
