@@ -41,7 +41,7 @@ export default async function DepotVentePage({
 
   const [producers, settings] = await Promise.all([getConsignmentProducers(), getSettings()])
 
-  // Par défaut : le mois précédent, celui qu'on règle avant le 10
+  // Par défaut : le mois précédent, celui qu'on règle à la fin du mois en cours
   const now = zurichYearMonth(new Date())
   const previous = { year: now.month === 0 ? now.year - 1 : now.year, month: (now.month + 11) % 12 }
   const { year, month } = clampToFirstMonth(parseMonth(params.mois) ?? previous)

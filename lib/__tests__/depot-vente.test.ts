@@ -121,35 +121,37 @@ describe('référence, mois et échéance', () => {
     expect(statementReference('Domaine Hélène', 2026, 0)).toBe('DEC-2026-01-HELENE')
   })
 
-  it('commence les décomptes officiels en décembre 2026', () => {
-    expect(clampToFirstMonth({ year: 2026, month: 10 })).toEqual({ year: 2026, month: 11 })
+  it('commence les décomptes en janvier 2026', () => {
+    expect(clampToFirstMonth({ year: 2025, month: 11 })).toEqual({ year: 2026, month: 0 })
+    expect(clampToFirstMonth({ year: 2026, month: 10 })).toEqual({ year: 2026, month: 10 })
     expect(clampToFirstMonth({ year: 2027, month: 0 })).toEqual({ year: 2027, month: 0 })
   })
 
-  it('fixe l échéance au 10 du mois suivant', () => {
-    expect(statementDueDate(2026, 10).toISOString().slice(0, 10)).toBe('2026-12-10')
-    expect(statementDueDate(2026, 11).toISOString().slice(0, 10)).toBe('2027-01-10')
+  it('fixe l échéance au dernier jour du mois suivant', () => {
+    expect(statementDueDate(2026, 10).toISOString().slice(0, 10)).toBe('2026-12-31')
+    expect(statementDueDate(2026, 11).toISOString().slice(0, 10)).toBe('2027-01-31')
+    expect(statementDueDate(2026, 0).toISOString().slice(0, 10)).toBe('2026-02-28')
   })
 })
 
 describe('consignmentLedger (solde par décompte)', () => {
-  it('part de décembre 2026 et rattache chaque virement à son décompte', () => {
+  it('part de janvier 2026 et rattache chaque virement à son décompte', () => {
     const ledger = consignmentLedger(
       new Map([
-        ['2026-11', 99999], // avant le premier décompte : ignoré
-        ['2026-12', 50000],
-        ['2027-01', 30000],
+        ['2025-12', 99999], // avant le premier décompte : ignoré
+        ['2026-01', 50000],
+        ['2026-02', 30000],
       ]),
       [
-        { month: '2026-12', amountCents: 50000 },
-        { month: '2027-01', amountCents: 10000 },
+        { month: '2026-01', amountCents: 50000 },
+        { month: '2026-02', amountCents: 10000 },
       ],
-      { year: 2027, month: 1 }
+      { year: 2026, month: 2 }
     )
     expect(ledger.map((r) => [r.key, r.dueCents, r.paidCents, r.balanceCents])).toEqual([
-      ['2026-12', 50000, 50000, 0],
-      ['2027-01', 30000, 10000, 20000],
-      ['2027-02', 0, 0, 0],
+      ['2026-01', 50000, 50000, 0],
+      ['2026-02', 30000, 10000, 20000],
+      ['2026-03', 0, 0, 0],
     ])
   })
 })
