@@ -13,6 +13,7 @@ import { chfInputToCents, formatCHF, proUnitPriceCents } from '@/lib/money'
 import { OriginBadge } from '@/components/OriginBadge'
 import { CloseIcon, LeafIcon, SproutIcon } from '@/components/admin/AdminIcons'
 import { Camera } from 'lucide-react'
+import { NumericInput } from '@/components/admin/NumericInput'
 
 export type AdminProduct = {
   id: string
@@ -596,12 +597,10 @@ export default function AdminProductModal({
                 <label className="text-xs font-medium text-text-secondary dark:text-text-secondary-dark">
                   Millésime
                 </label>
-                <input
-                  type="number"
+                <NumericInput
                   className="input-field tabular h-10"
                   placeholder="2026"
                   value={form.year}
-                  onFocus={(e) => e.target.select()}
                   onChange={(e) => update('year', e.target.value)}
                 />
               </div>
@@ -613,14 +612,11 @@ export default function AdminProductModal({
                 <label className="text-xs font-medium text-text-secondary dark:text-text-secondary-dark">
                   Prix d&apos;achat (CHF)
                 </label>
-                <input
-                  type="number"
-                  step="0.05"
-                  min="0"
+                <NumericInput
+                  decimals
                   className="input-field tabular"
                   placeholder="10.00"
                   value={form.purchasePriceChf}
-                  onFocus={(e) => e.target.select()}
                   onChange={(e) => update('purchasePriceChf', e.target.value)}
                 />
               </div>
@@ -628,14 +624,11 @@ export default function AdminProductModal({
                 <label className="text-xs font-medium text-text-secondary dark:text-text-secondary-dark">
                   Prix public (CHF)
                 </label>
-                <input
-                  type="number"
-                  step="0.05"
-                  min="0"
+                <NumericInput
+                  decimals
                   className="input-field tabular"
                   placeholder="24.00"
                   value={form.priceChf}
-                  onFocus={(e) => e.target.select()}
                   onChange={(e) => update('priceChf', e.target.value)}
                   required
                 />
@@ -656,14 +649,11 @@ export default function AdminProductModal({
                       </span>
                     )}
                 </div>
-                <input
-                  type="number"
-                  step="0.05"
-                  min="0"
+                <NumericInput
+                  decimals
                   className="input-field tabular"
                   placeholder="Ex: 28.00"
                   value={form.compareAtPriceChf}
-                  onFocus={(e) => e.target.select()}
                   onChange={(e) => update('compareAtPriceChf', e.target.value)}
                 />
               </div>
@@ -721,12 +711,9 @@ export default function AdminProductModal({
                   <span className="text-xs text-text-secondary dark:text-text-secondary-dark">
                     Personnalisé :
                   </span>
-                  <input
-                    type="number"
-                    min="1"
+                  <NumericInput
                     className="input-field tabular w-16 h-8 text-center"
                     value={form.bottlesPerUnit}
-                    onFocus={(e) => e.target.select()}
                     onChange={(e) => update('bottlesPerUnit', e.target.value)}
                   />
                 </div>
@@ -741,12 +728,9 @@ export default function AdminProductModal({
                   {form.bottlesPerUnit === '1' ? 'bouteilles' : `cartons de ${form.bottlesPerUnit}`}
                   )
                 </label>
-                <input
-                  type="number"
-                  min="0"
+                <NumericInput
                   className="input-field tabular"
                   value={form.stock}
-                  onFocus={(e) => e.target.select()}
                   onChange={(e) => update('stock', e.target.value)}
                   required
                 />
@@ -755,12 +739,9 @@ export default function AdminProductModal({
                 <label className="text-xs font-medium text-text-secondary dark:text-text-secondary-dark">
                   Seuil d&apos;alerte stock
                 </label>
-                <input
-                  type="number"
-                  min="0"
+                <NumericInput
                   className="input-field tabular"
                   value={form.stockSeuil}
-                  onFocus={(e) => e.target.select()}
                   onChange={(e) => update('stockSeuil', e.target.value)}
                   required
                 />
@@ -856,15 +837,11 @@ export default function AdminProductModal({
                 <label className="text-xs font-medium text-text-secondary dark:text-text-secondary-dark">
                   Volume d&apos;alcool (%)
                 </label>
-                <input
-                  type="number"
-                  step="0.1"
-                  min="0"
-                  max="100"
+                <NumericInput
+                  decimals
                   className="input-field tabular"
                   placeholder="4.5"
                   value={form.alcoholVolume}
-                  onFocus={(e) => e.target.select()}
                   onChange={(e) => update('alcoholVolume', e.target.value)}
                 />
                 <span className="text-[10px] text-text-tertiary mt-1 leading-tight">

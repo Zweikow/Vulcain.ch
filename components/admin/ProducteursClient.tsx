@@ -17,6 +17,7 @@ import {
   deleteProducer,
 } from '@/app/admin/(protected)/producteurs/actions'
 import { useRouter } from 'next/navigation'
+import { NumericInput } from '@/components/admin/NumericInput'
 
 export interface ProducerItem {
   id: string
@@ -456,13 +457,8 @@ export function ProducteursClient({
                       <span className="text-text-secondary dark:text-text-secondary-dark">
                         Prix de vente moins
                       </span>
-                      <input
+                      <NumericInput
                         id="purchaseDiscountPercent"
-                        type="number"
-                        inputMode="numeric"
-                        min={0}
-                        max={100}
-                        step={1}
                         value={editForm.purchaseDiscountPercent}
                         onChange={(e) =>
                           setEditForm((prev) => ({

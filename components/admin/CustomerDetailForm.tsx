@@ -4,6 +4,7 @@ import { Check, Zap } from 'lucide-react'
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { updateCustomerAction, deleteCustomerAction } from '@/app/admin/(protected)/clients/actions'
+import { NumericInput } from '@/components/admin/NumericInput'
 
 interface CustomerDetailFormProps {
   customer: {
@@ -201,11 +202,7 @@ export function CustomerDetailForm({
               </label>
               <div className="flex items-center gap-3">
                 <div className="relative w-36">
-                  <input
-                    type="number"
-                    min="0"
-                    max="100"
-                    step="1"
+                  <NumericInput
                     value={customRate}
                     onChange={(e) => setCustomRate(e.target.value)}
                     placeholder={String(globalProRate)}

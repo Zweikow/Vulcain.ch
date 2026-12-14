@@ -10,6 +10,7 @@ import {
 } from '@/app/admin/(protected)/promotions/actions'
 import { formatCHF, chfInputToCents } from '@/lib/money'
 import { CloseIcon } from '@/components/admin/AdminIcons'
+import { NumericInput } from '@/components/admin/NumericInput'
 
 export type PromoProductItem = {
   id: string
@@ -232,9 +233,7 @@ export default function AdminPromoModal({ promotion, products, onClose }: AdminP
                     Quantité achetée
                   </label>
                   <div className="flex items-center gap-1.5">
-                    <input
-                      type="number"
-                      min="1"
+                    <NumericInput
                       className="input-field tabular"
                       value={form.buyQuantity}
                       onChange={(e) => update('buyQuantity', e.target.value)}
@@ -248,9 +247,7 @@ export default function AdminPromoModal({ promotion, products, onClose }: AdminP
                     Quantité offerte
                   </label>
                   <div className="flex items-center gap-1.5">
-                    <input
-                      type="number"
-                      min="1"
+                    <NumericInput
                       className="input-field tabular"
                       value={form.getFreeQuantity}
                       onChange={(e) => update('getFreeQuantity', e.target.value)}
@@ -273,10 +270,7 @@ export default function AdminPromoModal({ promotion, products, onClose }: AdminP
                 Pourcentage de réduction (%)
               </label>
               <div className="flex items-center gap-2">
-                <input
-                  type="number"
-                  min="1"
-                  max="100"
+                <NumericInput
                   className="input-field tabular w-24"
                   value={form.discountPercent}
                   onChange={(e) => update('discountPercent', e.target.value)}
@@ -295,10 +289,8 @@ export default function AdminPromoModal({ promotion, products, onClose }: AdminP
                 Montant du rabais par unité (CHF)
               </label>
               <div className="flex items-center gap-2">
-                <input
-                  type="number"
-                  step="0.05"
-                  min="0.5"
+                <NumericInput
+                  decimals
                   className="input-field tabular w-28"
                   value={form.discountChf}
                   onChange={(e) => update('discountChf', e.target.value)}
