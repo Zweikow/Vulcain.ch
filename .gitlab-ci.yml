@@ -184,7 +184,10 @@ verify_production:
 # bouton des pipelines de develop ou de sandbox.
 rds:stop:
   stage: finops
-  image: amazon/aws-cli:latest
+  # L'image a « aws » pour point d'entrée : sans le vider, le runner lance « aws sh »
+  image:
+    name: amazon/aws-cli:latest
+    entrypoint: [""]
   rules:
     - if: '$ACTION == "stop_rds"'
       when: on_success
@@ -197,7 +200,10 @@ rds:stop:
 # Même instance que la production : lancement seulement par ACTION = start_rds.
 rds:start:
   stage: finops
-  image: amazon/aws-cli:latest
+  # L'image a « aws » pour point d'entrée : sans le vider, le runner lance « aws sh »
+  image:
+    name: amazon/aws-cli:latest
+    entrypoint: [""]
   rules:
     - if: '$ACTION == "start_rds"'
       when: on_success
@@ -209,7 +215,10 @@ rds:start:
 # 3. Vérifier le statut de l'instance RDS
 rds:status:
   stage: finops
-  image: amazon/aws-cli:latest
+  # L'image a « aws » pour point d'entrée : sans le vider, le runner lance « aws sh »
+  image:
+    name: amazon/aws-cli:latest
+    entrypoint: [""]
   rules:
     - if: '$ACTION == "status_rds"'
       when: on_success
@@ -223,7 +232,10 @@ rds:status:
 # 4. Créer un snapshot de sauvegarde RDS à la demande
 rds:snapshot:
   stage: finops
-  image: amazon/aws-cli:latest
+  # L'image a « aws » pour point d'entrée : sans le vider, le runner lance « aws sh »
+  image:
+    name: amazon/aws-cli:latest
+    entrypoint: [""]
   rules:
     - if: '$ACTION == "snapshot_rds"'
       when: on_success
