@@ -145,8 +145,8 @@ export function consignmentStatement(
   }
 }
 
-/** Premier décompte officiel : décembre 2026 (décision d'Hugo, le passé est soldé). */
-export const FIRST_STATEMENT_MONTH = { year: 2026, month: 11 }
+/** Premier décompte : janvier 2026, tous les mois de l'année sont disponibles (décision d'Hugo). */
+export const FIRST_STATEMENT_MONTH = { year: 2026, month: 0 }
 
 /** Mois ramené au premier décompte officiel s'il est antérieur. */
 export function clampToFirstMonth(ym: { year: number; month: number }) {
@@ -187,9 +187,13 @@ export function statementReference(producerName: string, year: number, month: nu
   return `DEC-${formatMonthKey(year, month)}-${code}`
 }
 
-/** Echéance de paiement : le 10 du mois suivant (jour civil, minuit UTC). */
+/**
+ * Echéance de paiement : le dernier jour du mois suivant (jour civil, minuit UTC).
+ * Les factures sont à 30 jours : le décompte de novembre se paie le 31 décembre,
+ * une fois les clients du mois encaissés.
+ */
 export function statementDueDate(year: number, month: number): Date {
-  return new Date(Date.UTC(year, month + 1, 10))
+  return new Date(Date.UTC(year, month + 2, 0))
 }
 
 export type LedgerMonth = {
