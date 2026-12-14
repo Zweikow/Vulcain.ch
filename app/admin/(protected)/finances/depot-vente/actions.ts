@@ -28,7 +28,7 @@ export async function addProducerPayment(input: z.infer<typeof schema>) {
   if (!ym) return { error: 'Mois invalide' }
   const clamped = clampToFirstMonth(ym)
   if (clamped.year !== ym.year || clamped.month !== ym.month) {
-    return { error: 'Les décomptes commencent en décembre 2026.' }
+    return { error: 'Les décomptes commencent en janvier 2026.' }
   }
   const amountCents = chfInputToCents(amount)
   if (amountCents <= 0) return { error: 'Le montant doit être supérieur à zéro.' }
@@ -100,7 +100,7 @@ export async function addSampleExit(input: z.infer<typeof sampleSchema>) {
   if (!ym) return { error: 'Date invalide' }
   const clamped = clampToFirstMonth(ym)
   if (clamped.year !== ym.year || clamped.month !== ym.month) {
-    return { error: 'Les décomptes commencent en décembre 2026.' }
+    return { error: 'Les décomptes commencent en janvier 2026.' }
   }
 
   try {

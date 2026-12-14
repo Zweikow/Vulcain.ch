@@ -2,7 +2,13 @@
 
 import { useState, useTransition, useMemo, useRef, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
-import { formatCHF, proUnitPriceCents, shippingCentsFor, orderVatCents } from '@/lib/money'
+import {
+  formatCHF,
+  proUnitPriceCents,
+  roundToFiveCents,
+  shippingCentsFor,
+  orderVatCents,
+} from '@/lib/money'
 import { createManualOrder } from '@/app/admin/(protected)/commandes/nouvelle/actions'
 import { OrderStatus } from '@prisma/client'
 import {
@@ -334,7 +340,7 @@ export function CreateOrderForm({
       prev.map((line) => {
         if (line.isFreePromo || line.unitPriceCents === 0) return line
         const newUnitPrice = proActive
-          ? proUnitPriceCents(line.listPriceCents, rateToUse)
+          ? roundToFiveCents(proUnitPriceCents(line.listPriceCents, rateToUse))
           : line.listPriceCents
         return { ...line, unitPriceCents: newUnitPrice }
       })
@@ -362,7 +368,7 @@ export function CreateOrderForm({
       const paidUnits = line.quantity - freeUnits
       const effectiveRate = customProRate ?? settings.proRatePercent
       const unitPrice = isPro
-        ? proUnitPriceCents(line.listPriceCents, effectiveRate)
+        ? roundToFiveCents(proUnitPriceCents(line.listPriceCents, effectiveRate))
         : line.listPriceCents
 
       const newLines: OrderLineItem[] = []
@@ -402,7 +408,10 @@ export function CreateOrderForm({
 
     const qty = Math.max(1, addQuantity)
     const effectiveRate = customProRate ?? settings.proRatePercent
-    const unitPrice = isPro ? proUnitPriceCents(prod.priceCents, effectiveRate) : prod.priceCents
+    // Prix d'une commande manuelle : toujours au 5 centimes près.
+    const unitPrice = isPro
+      ? roundToFiveCents(proUnitPriceCents(prod.priceCents, effectiveRate))
+      : prod.priceCents
 
     const promo = prod.promotions?.[0]
     const bpu = prod.bottlesPerUnit || 1
@@ -1434,6 +1443,7 @@ export function CreateOrderForm({
                           <MoneyInput
                             value={line.unitPriceCents}
                             emptyFallback={line.unitPriceCents}
+                            roundOnBlur={roundToFiveCents}
                             onValueChange={(cents) => handleUpdateLinePrice(line.id, cents)}
                             className="input-field w-20 text-right text-sm py-1 font-mono"
                           />
@@ -1552,6 +1562,7 @@ export function CreateOrderForm({
                 <MoneyInput
                   value={customShippingCents}
                   emptyFallback={0}
+                  roundOnBlur={roundToFiveCents}
                   onValueChange={(cents) => setCustomShippingCents(Math.max(0, cents ?? 0))}
                   className="input-field py-0.5 px-2 text-xs w-20 font-mono"
                 />
