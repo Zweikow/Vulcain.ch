@@ -27,7 +27,8 @@ export function purchaseUnitCents(
     return productPurchaseCents
   }
   if (offered) return 0
-  return Math.round((tariffCents * (100 - producerDiscountPercent)) / 100)
+  // Arrondi aux 5 centimes, comme un prix payé en francs suisses (61.12 → 61.10)
+  return Math.round((tariffCents * (100 - producerDiscountPercent)) / 500) * 5
 }
 
 /** TVA incluse dans un montant TTC, au taux en pour-mille (81 = 8.1%). */
