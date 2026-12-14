@@ -6,6 +6,7 @@ import {
   addSampleExit,
   deleteSampleExit,
 } from '@/app/admin/(protected)/finances/depot-vente/actions'
+import { NumericInput } from '@/components/admin/NumericInput'
 
 type Product = { id: string; name: string; bottlesPerUnit: number; stock: number }
 type Exit = {
@@ -141,9 +142,7 @@ export function DepotVenteSamples({
           </label>
           <label className={label}>
             Quantité
-            <input
-              type="number"
-              min={1}
+            <NumericInput
               value={quantity}
               onChange={(e) => setQuantity(e.target.value)}
               className="input-field text-sm tabular-nums"

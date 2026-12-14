@@ -27,7 +27,16 @@ export function purchaseUnitCents(
     return productPurchaseCents
   }
   if (offered) return 0
-  return Math.round((tariffCents * (100 - producerDiscountPercent)) / 100)
+  // Arrondi aux 5 centimes, comme un prix payé en francs suisses (61.12 → 61.10)
+  return Math.round((tariffCents * (100 - producerDiscountPercent)) / 500) * 5
+}
+
+/**
+ * Arrondi aux 5 centimes, la plus petite pièce suisse : 0.76 → 0.75,
+ * 0.78 → 0.80. Utilisé pour les prix saisis à la main (commande manuelle).
+ */
+export function roundToFiveCents(cents: number): number {
+  return Math.round(cents / 5) * 5
 }
 
 /** TVA incluse dans un montant TTC, au taux en pour-mille (81 = 8.1%). */
@@ -82,11 +91,58 @@ export function formatInvoiceAmount(cents: number): string {
   return rest === 0 ? `${sign}${francs}.--` : `${sign}${francs}.${String(rest).padStart(2, '0')}`
 }
 
-/** Saisie admin en CHF (ex. « 24.50 ») → centimes entiers. */
+/**
+ * Nettoie une saisie numérique libre : espaces et apostrophes de milliers,
+ * « CHF », « % », « .- » / « .-- » final retirés, virgule lue comme un point.
+ * « 1'250,50 » → « 1250.50 », « CHF 57.- » → « 57 ».
+ */
+export function normalizeNumberInput(value: string): string {
+  return value
+    .trim()
+    .replace(/chf|fr\.?|%/gi, '')
+    .replace(/[\s'’  ]/g, '')
+    .replace(/\.-+$/, '')
+    .replace(',', '.')
+}
+
+/**
+ * Lit une saisie décimale et la convertit en unités entières (centimes pour
+ * `decimals = 2`, pour-mille pour `decimals = 1`, unités pour `decimals = 0`)
+ * sans passer par un flottant : « 0.15 » donne exactement 15, « 1.005 » 101.
+ * Renvoie null si la saisie est vide ou illisible.
+ */
+export function parseScaledInput(value: string, decimals: number): number | null {
+  const s = normalizeNumberInput(value)
+  const m = /^(-?)(\d*)(?:\.(\d*))?$/.exec(s)
+  if (!m || (m[2] === '' && (m[3] ?? '') === '')) return null
+  const [, sign, intPart, fracPart = ''] = m
+  const scale = 10 ** decimals
+  const kept = fracPart.slice(0, decimals).padEnd(decimals, '0')
+  let units = Number(intPart || '0') * scale + Number(kept || '0')
+  // Arrondi commercial sur le chiffre suivant.
+  if (Number(fracPart.charAt(decimals) || '0') >= 5) units += 1
+  if (!Number.isSafeInteger(units)) return null
+  return sign && units !== 0 ? -units : units
+}
+
+/** Affiche des unités entières en décimal pour un champ de saisie : 5700 → « 57.00 ». */
+export function formatScaledInput(units: number, decimals: number): string {
+  if (decimals === 0) return String(units)
+  const sign = units < 0 ? '-' : ''
+  const abs = Math.abs(units)
+  const scale = 10 ** decimals
+  return `${sign}${Math.floor(abs / scale)}.${String(abs % scale).padStart(decimals, '0')}`
+}
+
+/** Saisie admin en CHF (ex. « 24.50 », « 24,5 », « 1'200.- ») → centimes entiers. */
 export function chfInputToCents(value: string | number): number {
-  const n = typeof value === 'string' ? Number(value.replace(',', '.')) : value
-  if (!Number.isFinite(n) || n < 0) return 0
-  return Math.round(n * 100)
+  if (typeof value === 'number') {
+    if (!Number.isFinite(value) || value < 0) return 0
+    return Math.round(value * 100)
+  }
+  const cents = parseScaledInput(value, 2)
+  if (cents === null || cents < 0) return 0
+  return cents
 }
 
 export type InvoicePaymentStatus = {

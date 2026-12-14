@@ -7,6 +7,9 @@ import {
   formatCHF,
   formatInvoiceAmount,
   chfInputToCents,
+  parseScaledInput,
+  roundToFiveCents,
+  formatScaledInput,
   getInvoicePaymentStatus,
 } from '@/lib/money'
 
@@ -99,6 +102,58 @@ describe('lib/money', () => {
     it('retourne 0 pour les saisies invalides ou negatives', () => {
       expect(chfInputToCents('-10')).toBe(0)
       expect(chfInputToCents('invalide')).toBe(0)
+    })
+
+    it("accepte la saisie telle qu'on la dit", () => {
+      expect(chfInputToCents('57')).toBe(5700)
+      expect(chfInputToCents('57,5')).toBe(5750)
+      expect(chfInputToCents("1'250.50")).toBe(125050)
+      expect(chfInputToCents('CHF 57.-')).toBe(5700)
+      expect(chfInputToCents('10.--')).toBe(1000)
+      expect(chfInputToCents(' 0.15 ')).toBe(15)
+    })
+  })
+
+  describe('parseScaledInput', () => {
+    it('convertit sans erreur de flottant', () => {
+      expect(parseScaledInput('0.15', 2)).toBe(15)
+      expect(parseScaledInput('1.005', 2)).toBe(101)
+      expect(parseScaledInput('19.99', 2)).toBe(1999)
+      expect(parseScaledInput('.5', 2)).toBe(50)
+      expect(parseScaledInput('5.', 2)).toBe(500)
+    })
+
+    it('lit un taux de TVA en pour-mille et un entier', () => {
+      expect(parseScaledInput('8.1', 1)).toBe(81)
+      expect(parseScaledInput('8,1 %', 1)).toBe(81)
+      expect(parseScaledInput('12', 0)).toBe(12)
+      expect(parseScaledInput('12.6', 0)).toBe(13)
+    })
+
+    it('renvoie null pour une saisie vide ou illisible', () => {
+      expect(parseScaledInput('', 2)).toBeNull()
+      expect(parseScaledInput('.', 2)).toBeNull()
+      expect(parseScaledInput('abc', 2)).toBeNull()
+      expect(parseScaledInput('1.2.3', 2)).toBeNull()
+    })
+  })
+
+  describe('roundToFiveCents', () => {
+    it('arrondit au 5 centimes le plus proche', () => {
+      expect(roundToFiveCents(76)).toBe(75)
+      expect(roundToFiveCents(78)).toBe(80)
+      expect(roundToFiveCents(7650)).toBe(7650)
+      expect(roundToFiveCents(1793)).toBe(1795)
+      expect(roundToFiveCents(0)).toBe(0)
+    })
+  })
+
+  describe('formatScaledInput', () => {
+    it('affiche les unites en decimal', () => {
+      expect(formatScaledInput(5700, 2)).toBe('57.00')
+      expect(formatScaledInput(5, 2)).toBe('0.05')
+      expect(formatScaledInput(81, 1)).toBe('8.1')
+      expect(formatScaledInput(6, 0)).toBe('6')
     })
   })
 

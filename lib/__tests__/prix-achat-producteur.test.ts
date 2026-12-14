@@ -14,11 +14,15 @@ describe('purchaseUnitCents (prix d achat figé sur la ligne)', () => {
 
   it('Jacques Perritaz, client pro : prix pro moins 20 %', () => {
     const pro = proUnitPriceCents(1800, 20) // 14.40
-    expect(purchaseUnitCents(0, pro, 20)).toBe(1152)
+    // 11.52 arrondi aux 5 centimes
+    expect(purchaseUnitCents(0, pro, 20)).toBe(1150)
   })
 
-  it('arrondit au centime', () => {
-    expect(purchaseUnitCents(0, 1295, 20)).toBe(1036)
+  it('arrondit aux 5 centimes les plus proches', () => {
+    expect(purchaseUnitCents(0, 1295, 20)).toBe(1035) // 10.36
+    expect(purchaseUnitCents(0, 7640, 20)).toBe(6110) // Effervescence : 61.12
+    expect(purchaseUnitCents(0, 1290, 20)).toBe(1030) // 10.32
+    expect(purchaseUnitCents(0, 1297, 20)).toBe(1040) // 10.376
   })
 
   it('un taux de 0 % rend le tarif entier', () => {

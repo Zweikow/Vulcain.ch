@@ -11,6 +11,7 @@ import { useRouter } from 'next/navigation'
 import { OriginBadge } from '@/components/OriginBadge'
 import { AlertCircleIcon, LeafIcon, SproutIcon } from '@/components/admin/AdminIcons'
 import { Pencil, Camera, Search, Eye, EyeOff } from 'lucide-react'
+import { NumericInput } from '@/components/admin/NumericInput'
 
 type Row = AdminProduct & {
   categoryName: string
@@ -458,9 +459,7 @@ export function ProduitsClient({
                     )}
                     <td className="px-4 py-3 text-right" onClick={(e) => e.stopPropagation()}>
                       {canEdit ? (
-                        <input
-                          type="number"
-                          min="0"
+                        <NumericInput
                           defaultValue={p.stock}
                           onBlur={(e) => {
                             const val = parseInt(e.target.value)
