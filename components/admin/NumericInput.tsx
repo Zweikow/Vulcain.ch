@@ -100,6 +100,11 @@ type ScaledProps = BaseProps & {
   /** Valeur reprise quand on quitte un champ laissé vide (sinon il reste vide). */
   emptyFallback?: number | null
   allowNegative?: boolean
+  /**
+   * Arrondi appliqué en quittant le champ (pas pendant la frappe) : par
+   * exemple `roundToFiveCents` pour un prix au 5 centimes près.
+   */
+  roundOnBlur?: (value: number) => number
 }
 
 /**
@@ -115,6 +120,7 @@ export function ScaledNumberInput({
   name,
   emptyFallback = null,
   allowNegative = false,
+  roundOnBlur,
   onFocus,
   onBlur,
   ...props
@@ -156,7 +162,8 @@ export function ScaledNumberInput({
         }}
         onBlur={(e) => {
           focused.current = false
-          const final = current === null ? emptyFallback : current
+          const typed = current === null ? emptyFallback : current
+          const final = typed !== null && roundOnBlur ? roundOnBlur(typed) : typed
           if (final !== current) {
             setCurrent(final)
             onValueChange?.(final)
