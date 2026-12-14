@@ -31,6 +31,14 @@ export function purchaseUnitCents(
   return Math.round((tariffCents * (100 - producerDiscountPercent)) / 500) * 5
 }
 
+/**
+ * Arrondi aux 5 centimes, la plus petite pièce suisse : 0.76 → 0.75,
+ * 0.78 → 0.80. Utilisé pour les prix saisis à la main (commande manuelle).
+ */
+export function roundToFiveCents(cents: number): number {
+  return Math.round(cents / 5) * 5
+}
+
 /** TVA incluse dans un montant TTC, au taux en pour-mille (81 = 8.1%). */
 export function vatIncludedCents(totalCents: number, vatRatePermille: number): number {
   return Math.round((totalCents * vatRatePermille) / (1000 + vatRatePermille))

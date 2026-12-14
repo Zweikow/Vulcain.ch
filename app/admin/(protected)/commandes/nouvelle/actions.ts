@@ -6,7 +6,13 @@ import { requireCapability } from '@/lib/guards'
 import { can } from '@/lib/permissions'
 import { nextNumber, SERIES } from '@/lib/numbering'
 import { getSettings } from '@/lib/settings'
-import { shippingCentsFor, orderVatCents, formatCHF, purchaseUnitCents } from '@/lib/money'
+import {
+  shippingCentsFor,
+  orderVatCents,
+  formatCHF,
+  purchaseUnitCents,
+  roundToFiveCents,
+} from '@/lib/money'
 import { recordAudit } from '@/lib/audit'
 import { notifyOrderPlaced } from '@/lib/notifications'
 import { companySchema } from '@/lib/validations'
@@ -120,7 +126,9 @@ export async function createManualOrder(input: CreateManualOrderInput) {
         if (!prod) throw new Error(`Produit introuvable (ID: ${item.productId})`)
 
         const listPrice = prod.priceCents
-        const appliedPrice = item.unitPriceCents ?? listPrice
+        // Commande manuelle : prix au 5 centimes près, même si l'écran a laissé
+        // passer un prix au centime.
+        const appliedPrice = roundToFiveCents(Math.max(0, item.unitPriceCents ?? listPrice))
         const lineTotal = appliedPrice * item.quantity
 
         subtotalCents += lineTotal
@@ -152,7 +160,7 @@ export async function createManualOrder(input: CreateManualOrderInput) {
       if (input.shippingOption === 'STANDARD') {
         shippingCents = shippingCentsFor(subtotalCents, isPro, settings)
       } else if (input.shippingOption === 'CUSTOM') {
-        shippingCents = Math.max(0, input.customShippingCents ?? 0)
+        shippingCents = roundToFiveCents(Math.max(0, input.customShippingCents ?? 0))
       } else {
         // RETRAIT
         shippingCents = 0

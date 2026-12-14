@@ -8,6 +8,7 @@ import {
   formatInvoiceAmount,
   chfInputToCents,
   parseScaledInput,
+  roundToFiveCents,
   formatScaledInput,
   getInvoicePaymentStatus,
 } from '@/lib/money'
@@ -134,6 +135,16 @@ describe('lib/money', () => {
       expect(parseScaledInput('.', 2)).toBeNull()
       expect(parseScaledInput('abc', 2)).toBeNull()
       expect(parseScaledInput('1.2.3', 2)).toBeNull()
+    })
+  })
+
+  describe('roundToFiveCents', () => {
+    it('arrondit au 5 centimes le plus proche', () => {
+      expect(roundToFiveCents(76)).toBe(75)
+      expect(roundToFiveCents(78)).toBe(80)
+      expect(roundToFiveCents(7650)).toBe(7650)
+      expect(roundToFiveCents(1793)).toBe(1795)
+      expect(roundToFiveCents(0)).toBe(0)
     })
   })
 
