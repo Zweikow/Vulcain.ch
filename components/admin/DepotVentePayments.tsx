@@ -6,6 +6,7 @@ import {
   addProducerPayment,
   deleteProducerPayment,
 } from '@/app/admin/(protected)/finances/depot-vente/actions'
+import { NumericInput } from '@/components/admin/NumericInput'
 import { formatCHF } from '@/lib/money'
 
 type LedgerRow = {
@@ -160,8 +161,8 @@ export function DepotVentePayments({
           </label>
           <label className="flex flex-col gap-1 text-xs text-text-secondary dark:text-text-secondary-dark">
             Montant (CHF)
-            <input
-              inputMode="decimal"
+            <NumericInput
+              decimals
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
               placeholder="0.00"

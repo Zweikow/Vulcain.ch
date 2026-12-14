@@ -10,6 +10,7 @@ import {
 } from '@/app/admin/(protected)/promotions/codes-actions'
 import { chfInputToCents } from '@/lib/money'
 import { CloseIcon } from '@/components/admin/AdminIcons'
+import { NumericInput } from '@/components/admin/NumericInput'
 
 export type AdminDiscountCode = {
   id: string
@@ -229,10 +230,7 @@ export default function AdminDiscountCodeModal({
                 Taux de remise (%) *
               </label>
               <div className="relative">
-                <input
-                  type="number"
-                  min="1"
-                  max="100"
+                <NumericInput
                   required
                   placeholder="10"
                   value={form.percentage}
@@ -253,8 +251,8 @@ export default function AdminDiscountCodeModal({
                 Montant de la remise (CHF) *
               </label>
               <div className="relative">
-                <input
-                  type="text"
+                <NumericInput
+                  decimals
                   required
                   placeholder="10.00"
                   value={form.amountChf}
@@ -278,8 +276,8 @@ export default function AdminDiscountCodeModal({
                 Panier minimum (CHF)
               </label>
               <div className="relative">
-                <input
-                  type="text"
+                <NumericInput
+                  decimals
                   placeholder="Laisser vide = aucun"
                   value={form.minSubtotalChf}
                   onChange={(e) => update('minSubtotalChf', e.target.value)}
@@ -298,9 +296,7 @@ export default function AdminDiscountCodeModal({
               <label className="block text-xs font-semibold text-text-primary dark:text-text-primary-dark mb-1">
                 Utilisations maximales
               </label>
-              <input
-                type="number"
-                min="1"
+              <NumericInput
                 placeholder="Laisser vide = illimité"
                 value={form.maxUses}
                 onChange={(e) => update('maxUses', e.target.value)}
