@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { Building2, Check, Loader2, Plus, User, UserPlus } from 'lucide-react'
 import { createCustomerAction } from '@/app/admin/(protected)/clients/actions'
 import { CloseIcon } from '@/components/admin/AdminIcons'
+import { NumericInput } from '@/components/admin/NumericInput'
 
 interface AdminCustomerModalProps {
   onClose: () => void
@@ -293,11 +294,7 @@ export default function AdminCustomerModal({
                 </div>
               </div>
               <div className="relative max-w-[140px]">
-                <input
-                  type="number"
-                  min="0"
-                  max="100"
-                  step="1"
+                <NumericInput
                   placeholder={String(globalProRate)}
                   value={form.customRate}
                   onChange={(e) => update('customRate', e.target.value)}

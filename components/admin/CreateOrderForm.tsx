@@ -17,6 +17,7 @@ import {
   SearchIcon,
 } from '@/components/admin/AdminIcons'
 import { Combobox } from '@/components/ui/combobox'
+import { MoneyInput, ScaledNumberInput } from '@/components/admin/NumericInput'
 import { localiteKey, renderLocalite, useNpaAutocomplete } from '@/components/useNpaAutocomplete'
 
 interface ProductOption {
@@ -222,7 +223,7 @@ export function CreateOrderForm({
   const [shippingOption, setShippingOption] = useState<'STANDARD' | 'RETRAIT' | 'CUSTOM'>(
     'STANDARD'
   )
-  const [customShippingCHF, setCustomShippingCHF] = useState<string>('0.00')
+  const [customShippingCents, setCustomShippingCents] = useState<number>(0)
   const [status, setStatus] = useState<OrderStatus>('A_TRAITER')
   const [deliveryDate, setDeliveryDate] = useState('')
   const [message, setMessage] = useState('')
@@ -512,8 +513,9 @@ export function CreateOrderForm({
     setLines((prev) => prev.map((l) => (l.id === lineId ? { ...l, quantity } : l)))
   }
 
-  const handleUpdateLinePrice = (lineId: string, priceCHF: string) => {
-    const cents = Math.round(parseFloat(priceCHF || '0') * 100)
+  const handleUpdateLinePrice = (lineId: string, cents: number | null) => {
+    // Champ vidé pendant la frappe : on garde le prix précédent.
+    if (cents === null) return
     setLines((prev) =>
       prev.map((l) => (l.id === lineId ? { ...l, unitPriceCents: Math.max(0, cents) } : l))
     )
@@ -530,7 +532,7 @@ export function CreateOrderForm({
   if (shippingOption === 'STANDARD') {
     calculatedShippingCents = shippingCentsFor(subtotalCents, isPro, settings)
   } else if (shippingOption === 'CUSTOM') {
-    calculatedShippingCents = Math.round(parseFloat(customShippingCHF || '0') * 100)
+    calculatedShippingCents = customShippingCents
   } else {
     calculatedShippingCents = 0
   }
@@ -968,23 +970,18 @@ export function CreateOrderForm({
                 <label className="text-xs text-text-secondary dark:text-text-secondary-dark font-medium whitespace-nowrap">
                   Remise pro :
                 </label>
-                <input
-                  type="number"
-                  min="0"
-                  max="100"
+                <ScaledNumberInput
+                  decimals={0}
                   value={customProRate ?? settings.proRatePercent}
-                  onChange={(e) => {
-                    const raw = e.target.value
-                    if (raw === '') {
+                  emptyFallback={settings.proRatePercent}
+                  onValueChange={(num) => {
+                    if (num === null) {
                       setCustomProRate(null)
                       updateLinesForPro(true, settings.proRatePercent)
                     } else {
-                      const num = parseInt(raw, 10)
-                      if (!isNaN(num)) {
-                        const clamped = Math.min(100, Math.max(0, num))
-                        setCustomProRate(clamped)
-                        updateLinesForPro(true, clamped)
-                      }
+                      const clamped = Math.min(100, Math.max(0, num))
+                      setCustomProRate(clamped)
+                      updateLinesForPro(true, clamped)
                     }
                   }}
                   className="input-field py-0.5 px-1.5 text-xs w-14 font-mono font-bold text-right"
@@ -1175,11 +1172,13 @@ export function CreateOrderForm({
                   >
                     -
                   </button>
-                  <input
-                    type="number"
-                    min="1"
+                  <ScaledNumberInput
+                    decimals={0}
                     value={addQuantity}
-                    onChange={(e) => setAddQuantity(parseInt(e.target.value, 10) || 1)}
+                    emptyFallback={1}
+                    onValueChange={(q) => {
+                      if (q !== null) setAddQuantity(Math.max(1, q))
+                    }}
                     onKeyDown={(e) => {
                       if (e.key === 'Enter') {
                         e.preventDefault()
@@ -1418,24 +1417,24 @@ export function CreateOrderForm({
                         </span>
                       </td>
                       <td className="py-3">
-                        <input
-                          type="number"
-                          min="1"
+                        <ScaledNumberInput
+                          decimals={0}
                           value={line.quantity}
-                          onChange={(e) =>
-                            handleUpdateLineQuantity(line.id, parseInt(e.target.value, 10) || 1)
-                          }
+                          emptyFallback={line.quantity}
+                          onValueChange={(q) => {
+                            // Vide ou 0 pendant la frappe : rien (la corbeille retire la ligne).
+                            if (q !== null && q > 0) handleUpdateLineQuantity(line.id, q)
+                          }}
                           className="input-field w-16 text-center text-sm py-1 font-semibold"
                         />
                       </td>
                       <td className="py-3">
                         <div className="flex items-center gap-1">
                           <span className="text-xs text-text-secondary">CHF</span>
-                          <input
-                            type="number"
-                            step="0.05"
-                            value={(line.unitPriceCents / 100).toFixed(2)}
-                            onChange={(e) => handleUpdateLinePrice(line.id, e.target.value)}
+                          <MoneyInput
+                            value={line.unitPriceCents}
+                            emptyFallback={line.unitPriceCents}
+                            onValueChange={(cents) => handleUpdateLinePrice(line.id, cents)}
                             className="input-field w-20 text-right text-sm py-1 font-mono"
                           />
                         </div>
@@ -1550,11 +1549,10 @@ export function CreateOrderForm({
             {shippingOption === 'CUSTOM' ? (
               <div className="flex items-center gap-1 mt-1">
                 <span className="text-xs text-text-secondary">CHF</span>
-                <input
-                  type="number"
-                  step="0.05"
-                  value={customShippingCHF}
-                  onChange={(e) => setCustomShippingCHF(e.target.value)}
+                <MoneyInput
+                  value={customShippingCents}
+                  emptyFallback={0}
+                  onValueChange={(cents) => setCustomShippingCents(Math.max(0, cents ?? 0))}
                   className="input-field py-0.5 px-2 text-xs w-20 font-mono"
                 />
               </div>

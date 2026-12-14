@@ -4,7 +4,7 @@ import { prisma } from '@/lib/prisma'
 import { auth } from '@/lib/auth'
 import { requireAdmin } from '@/lib/guards'
 import { PasswordChange } from '@/components/admin/PasswordChange'
-import { NumberField } from '@/components/admin/NumberField'
+import { MoneyInput, NumericInput, ScaledNumberInput } from '@/components/admin/NumericInput'
 import { TestEmailCard } from '@/components/admin/TestEmailCard'
 import { MaintenanceToggle } from '@/components/admin/MaintenanceToggle'
 import { IbanField, SettingsForm } from '@/components/admin/SettingsForm'
@@ -41,12 +41,10 @@ export default async function ParametresPage() {
           </h2>
           <label className="mt-4 block text-xs font-medium text-text-secondary dark:text-text-secondary-dark">
             Remise pro (% du prix public)
-            <NumberField
+            <NumericInput
               name="proRatePercent"
-
-              min={0}
-              max={90}
               defaultValue={s.proRatePercent}
+              placeholder="20"
               className="input-field mt-1"
             />
           </label>
@@ -63,31 +61,29 @@ export default async function ParametresPage() {
           </h2>
           <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
             <label className="text-xs font-medium text-text-secondary dark:text-text-secondary-dark">
-              Port (centimes)
-              <NumberField
+              Port (CHF)
+              <MoneyInput
                 name="shippingCents"
-
-                min={0}
-                defaultValue={s.shippingCents}
+                value={s.shippingCents}
+                emptyFallback={s.shippingCents}
+                placeholder="10.00"
                 className="input-field mt-1 tabular"
               />
             </label>
             <label className="text-xs font-medium text-text-secondary dark:text-text-secondary-dark">
-              Franco dès (centimes)
-              <NumberField
+              Franco dès (CHF)
+              <MoneyInput
                 name="francoCents"
-
-                min={0}
-                defaultValue={s.francoCents}
+                value={s.francoCents}
+                emptyFallback={s.francoCents}
+                placeholder="150.00"
                 className="input-field mt-1 tabular"
               />
             </label>
             <label className="text-xs font-medium text-text-secondary dark:text-text-secondary-dark">
               Jours de préparation
-              <NumberField
+              <NumericInput
                 name="prepDays"
-
-                min={0}
                 defaultValue={s.prepDays}
                 className="input-field mt-1 tabular"
               />
@@ -142,11 +138,8 @@ export default async function ParametresPage() {
             </label>
             <label className="text-xs font-medium text-text-secondary dark:text-text-secondary-dark">
               Délai de paiement (jours)
-              <NumberField
+              <NumericInput
                 name="paymentTermsDays"
-
-                min={0}
-                max={180}
                 defaultValue={s.paymentTermsDays}
                 className="input-field mt-1 tabular"
               />
@@ -181,13 +174,13 @@ export default async function ParametresPage() {
               />
             </label>
             <label className="text-xs font-medium text-text-secondary dark:text-text-secondary-dark">
-              Taux de TVA (pour-mille, 81 = 8.1%)
-              <NumberField
+              Taux de TVA (%)
+              <ScaledNumberInput
                 name="vatRatePermille"
-
-                min={0}
-                max={999}
-                defaultValue={s.vatRatePermille}
+                decimals={1}
+                value={s.vatRatePermille}
+                emptyFallback={s.vatRatePermille}
+                placeholder="8.1"
                 className="input-field mt-1 tabular"
               />
             </label>
