@@ -150,8 +150,16 @@ export function BonLivraisonDocument({
         <p className="mt-6 text-[12px]">La facture vous est envoyée séparément par courriel.</p>
       )}
 
+      {/* Mot au client, en bas de page juste au-dessus du pied */}
+      <section className="mt-auto break-inside-avoid pb-6 pt-8 text-center">
+        <p className="font-display text-[16px] font-semibold">Merci pour votre commande.</p>
+        <p className="mt-1 text-[12px] text-[#4A6278]">
+          Nous vous souhaitons une excellente dégustation.
+        </p>
+      </section>
+
       {/* Pied : mention légale obligatoire, comme sur la facture */}
-      <footer className="mt-auto break-inside-avoid border-t border-[#E2E8EF] pt-1.5 text-[9px] text-[#7A95A5]">
+      <footer className="break-inside-avoid border-t border-[#E2E8EF] pt-1.5 text-[9px] text-[#7A95A5]">
         <div className="flex flex-wrap justify-between gap-x-6 gap-y-1">
           <span>
             {sender.companyName} · {sender.companyAddress}, {sender.companyZipCity}
