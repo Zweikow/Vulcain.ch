@@ -184,6 +184,14 @@ describe('bon de livraison - contenu du document', () => {
     expect(render(order())).toContain('La vente d&#x27;alcool est interdite aux mineurs.')
   })
 
+  it('remercie le client en bas de page, juste avant le pied', () => {
+    const html = render(order())
+    const merci = html.indexOf('Merci pour votre commande.')
+    expect(merci).toBeGreaterThan(html.indexOf('Total des bouteilles'))
+    expect(merci).toBeLessThan(html.indexOf('<footer'))
+    expect(html).toContain('Nous vous souhaitons une excellente dégustation.')
+  })
+
   it('signale un retrait à la cave', () => {
     expect(render(order({ isPickup: true }))).toContain('Retrait à la cave')
     expect(render(order())).toContain('Adresse de livraison')
